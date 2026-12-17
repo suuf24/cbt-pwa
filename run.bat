@@ -4,7 +4,7 @@ cd /d "%~dp0"
 
 set "PORT=8080"
 if not "%~1"=="" set "PORT=%~1"
-set "APP_DIR=%~dp0cbt-pwa"
+set "APP_DIR=%~dp0"
 
 where py >nul 2>nul
 if %errorlevel%==0 (

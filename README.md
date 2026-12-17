@@ -17,7 +17,7 @@ Login → Pilih Mapel → Kode Ujian → Ujian → Kumpulkan → Spreadsheet
 | Config mapel | Pastebin terpisah (JSON) | Daftar mapel + URL Apps Script tiap mapel |
 | Penilaian & database | Apps Script + Spreadsheet | Menilai otomatis, menulis nilai ke tab kelas |
 | Hosting | Vercel (repo GitHub) — bisa juga GitHub Pages + Vercel untuk API | Menyajikan file PWA + proxy API serverless |
-| Proxy CORS | Vercel Function (`cbt-pwa/api/proxy.js`) | Mengambil raw Pastebin dari server agar tidak kena CORS |
+| Proxy CORS | Vercel Function (`api/proxy.js`) | Mengambil raw Pastebin dari server agar tidak kena CORS |
 
 Prinsip utama: aplikasi di HP **tidak pernah** menulis langsung ke Spreadsheet.
 Semua dikirim ke URL Apps Script mapel terpilih, dan Apps Script yang menilai
@@ -28,14 +28,17 @@ serta menulis ke Sheet — jadi nilai tidak bisa dimanipulasi dari HP.
 ## Struktur File
 
 ```
-cbt-pwa/
-  index.html        aplikasi siswa (parser, 6 tipe soal, timer, autosave, antrean)
-  api/proxy.js      proxy serverless (Vercel) untuk mengambil raw Pastebin tanpa CORS
-  manifest.json     metadata PWA
-  sw.js             service worker (cache shell, agar bisa dibuka offline)
-  icon-192.png
-  icon-512.png
-  icon-maskable-512.png
+index.html          aplikasi siswa (parser, 6 tipe soal, timer, autosave, antrean)
+manifest.json       metadata PWA
+sw.js               service worker (cache shell, agar bisa dibuka offline)
+icon-192.png
+icon-512.png
+icon-maskable-512.png
+fonts/
+  andika-latin-400.woff2
+  andika-latin-700.woff2
+api/
+  proxy.js          proxy serverless (Vercel) untuk mengambil raw Pastebin tanpa CORS
 apps-script/
   Code.gs           doPost (penilaian), doGet (ping/nama/proxy), setupSpreadsheet
 contoh/
@@ -90,7 +93,7 @@ Ulangi untuk tiap mapel (atau salin Spreadsheet lama → ganti soalnya).
    ```
 2. Simpan dengan **Paste Exposure: Unlisted**, lalu salin **URL RAW**-nya
    (format `https://pastebin.com/raw/XXXXXXXX`).
-3. Buka `cbt-pwa/index.html`, cari blok `PENGATURAN` di bagian atas `<script>`
+3. Buka `index.html`, cari blok `PENGATURAN` di bagian atas `<script>`
    dan isi:
    ```js
    CONFIG_URL: "https://pastebin.com/raw/XXXXXXXX",
@@ -111,23 +114,23 @@ aplikasi menolak soal yang mapelnya tidak cocok.
 Cara paling mudah: satu repo GitHub, satu project Vercel. PWA dan proxy API
 berjalan di domain yang sama, jadi `PROXY_API: "/api/proxy"` langsung bekerja.
 
-1. Upload isi repo ini ke GitHub (folder `cbt-pwa/` wajib ikut).
+1. Upload isi repo ini ke GitHub (`index.html` dan folder `api/` berada di root repo).
 2. Buka [vercel.com](https://vercel.com) → **Add New → Project** → pilih repo tersebut.
-3. Pada **Root Directory**, pilih `cbt-pwa`. Framework Preset: **Other**.
+3. Pada **Root Directory**, biarkan default (`./`). Framework Preset: **Other**.
    Build Command & Output Directory dikosongkan.
 4. Klik **Deploy**. Alamat `https://nama-project.vercel.app` akan aktif.
    Proxy API ada di `https://nama-project.vercel.app/api/proxy?kode=XXXXXXXX`.
-5. Biarkan `PROXY_API: "/api/proxy"` di `cbt-pwa/index.html` untuk hosting Vercel.
+5. Biarkan `PROXY_API: "/api/proxy"` di `index.html` untuk hosting Vercel.
 
 **Kalau PWA tetap mau di GitHub Pages** (API di Vercel):
 1. Deploy repo ke Vercel dengan langkah 2–4 di atas; catat alamat
    `https://nama-project.vercel.app`.
-2. Di `cbt-pwa/index.html`, isi:
+2. Di `index.html`, isi:
    ```js
    PROXY_API: "https://nama-project.vercel.app/api/proxy",
    ```
-3. Upload isi folder `cbt-pwa/` ke repo GitHub → **Settings → Pages →
-   Deploy from a branch → main → Save**.
+3. Buka repo GitHub → **Settings → Pages → Deploy from a branch → main → Save**.
+   Karena `index.html` sudah di root, halaman langsung tersaji.
 
 Proxy hanya menerima `https://pastebin.com/raw/<kode>` (bukan open proxy),
 responsnya diberi header CORS dan cache 60 detik di edge Vercel. Kalau proxy
@@ -243,7 +246,7 @@ memperbaiki soal sebelum ujian.
 ## Troubleshooting
 
 - **Daftar mapel gagal dimuat** — Pastebin diblokir CORS browser.
-  Aplikasi memakai proxy API `PROXY_API` (`cbt-pwa/api/proxy.js` di Vercel),
+  Aplikasi memakai proxy API `PROXY_API` (`api/proxy.js` di Vercel),
   lalu cadangan proxy publik (`GUNAKAN_PROXY_CORS`), dan config yang pernah
   berhasil disimpan offline. Kalau masih gagal, cek URL RAW (harus
   `pastebin.com/raw/...`), lalu cek `PROXY_API` bisa dibuka di browser:
