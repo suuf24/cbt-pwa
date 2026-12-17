@@ -139,6 +139,19 @@ API gagal, aplikasi tetap mencoba proxy publik gratis (`GUNAKAN_PROXY_CORS`).
 6. Bagikan alamat aplikasi ke siswa. Di Chrome Android muncul opsi
    **"Tambahkan ke layar utama"** — aplikasi terpasang seperti aplikasi biasa.
 
+### Tautan langsung dengan kode ujian
+
+Di Vercel, kode ujian bisa dibagikan lewat path URL:
+
+```
+https://nama-project.vercel.app/code=KODE
+```
+
+Siswa cukup login dengan nomor peserta dan memilih mapel; kode sudah terisi
+dan langsung diperiksa tanpa mengetik ulang. Kalau daftar mapel hanya berisi
+satu mapel, mapel itu dipilih otomatis. File `vercel.json` mengarahkan path
+`/code=...` ke `index.html` agar tidak 404.
+
 ### Langkah 6 — Uji coba
 
 Checklist sebelum dipakai kelas sungguhan:
