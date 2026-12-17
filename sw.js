@@ -2,10 +2,11 @@
    Navigasi memakai network-first agar pembaruan cepat sampai,
    aset statis memakai cache-first agar buka cepat dan tetap jalan offline. */
 
-const VERSI = 'cbt-sd-v1.3.0';
+const VERSI = 'cbt-sd-v1.3.1';
 const SHELL = [
   './',
   './index.html',
+  './template.html',
   './manifest.json',
   './icon-192.png',
   './icon-512.png',

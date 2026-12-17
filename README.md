@@ -152,6 +152,13 @@ dan langsung diperiksa tanpa mengetik ulang. Kalau daftar mapel hanya berisi
 satu mapel, mapel itu dipilih otomatis. File `vercel.json` mengarahkan path
 `/code=...` ke `index.html` agar tidak 404.
 
+### Halaman pembuat template soal
+
+Buka `https://nama-project.vercel.app/template` untuk membuat template soal
+siap tempel ke Pastebin. Pilih mapel, durasi, opsi acak, dan tipe soal yang
+ingin disertakan, lalu klik **Salin Template**. File `vercel.json` juga
+mengarahkan path `/template` ke `template.html`.
+
 ### Langkah 6 — Uji coba
 
 Checklist sebelum dipakai kelas sungguhan:

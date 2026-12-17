@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F8F5EE">
+<meta name="description" content="Pembuat template soal CBT SD/MI: pilih tipe soal, salin, tempel ke Pastebin">
+<title>Template Soal - CBT SD</title>
+<link rel="icon" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="preload" href="/fonts/andika-latin-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/andika-latin-700.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{
+  font-family:'Andika'; font-style:normal; font-weight:400; font-display:swap;
+  src:url('/fonts/andika-latin-400.woff2') format('woff2');
+}
+@font-face{
+  font-family:'Andika'; font-style:normal; font-weight:700; font-display:swap;
+  src:url('/fonts/andika-latin-700.woff2') format('woff2');
+}
+:root{
+  --kertas:#F8F5EE; --kartu:#FFFFFF; --tinta:#2E2B25; --redup:#6A6255;
+  --spidol:#0E766E; --spidol-tua:#0B5B55; --spidol-tint:#E6F3F0; --spidol-garis:#8FCDC4;
+  --hijau:#166534; --hijau-tint:#E6F4E9;
+  --jingga:#C26A0D; --jingga-tua:#8A4604; --jingga-tint:#FCEFD9;
+  --merah:#A32218; --merah-tint:#FBEAE7;
+  --garis:#E4DDD0; --garis-kuat:#7D7462;
+  --radius:20px; --radius-sedang:14px; --radius-kecil:10px;
+  --bayang-kartu:0 1px 2px rgba(46,43,37,.04), 0 10px 26px rgba(46,43,37,.045);
+  --transisi:160ms cubic-bezier(.2,.7,.2,1);
+}
+*{ box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+html{ -webkit-text-size-adjust:100%; }
+body{
+  font-family:'Andika', system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  background:var(--kertas); color:var(--tinta);
+  font-size:17px; line-height:1.55; min-height:100dvh;
+  -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+}
+a{ color:var(--spidol-tua); }
+button, label, input, select, summary{ cursor:pointer; }
+button:disabled{ cursor:not-allowed; }
+:focus-visible{ outline:3px solid var(--spidol-tua); outline-offset:2px; }
+
+.topbar{
+  border-bottom:1px solid var(--garis); background:rgba(248,245,238,.92);
+  backdrop-filter:blur(10px); position:sticky; top:0; z-index:5;
+}
+.topbar-isi{
+  max-width:1120px; margin:0 auto; padding:12px 16px;
+  display:flex; align-items:center; justify-content:space-between; gap:12px;
+}
+.merek{ display:flex; align-items:center; gap:10px; text-decoration:none; color:var(--tinta); font-weight:700; }
+.merek img{ width:34px; height:34px; border-radius:9px; border:1px solid var(--garis); }
+.merek span kecil{ display:block; }
+.tautan-kembali{
+  display:inline-flex; align-items:center; gap:6px; text-decoration:none;
+  font-weight:700; font-size:.92rem; padding:8px 12px; border-radius:10px;
+  border:1.5px solid var(--garis-kuat); background:var(--kartu);
+  transition:background var(--transisi);
+}
+.tautan-kembali:hover{ background:#F5F0E6; }
+
+.kontainer{ max-width:1120px; margin:0 auto; padding:24px 16px calc(40px + env(safe-area-inset-bottom)); }
+.hero{ display:flex; flex-direction:column; align-items:flex-start; gap:10px; margin-bottom:18px; }
+.hero h1{ font-size:clamp(1.9rem, 5vw, 2.5rem); line-height:1.12; letter-spacing:-.02em; }
+.hero p{ color:var(--redup); max-width:62ch; }
+.chip{
+  display:inline-flex; align-items:center; gap:6px; width:max-content;
+  background:var(--spidol-tint); color:var(--spidol-tua);
+  border-radius:8px; padding:4px 10px; font-size:.85rem; font-weight:700;
+}
+
+.tata-letak{ display:grid; grid-template-columns:minmax(0, 0.92fr) minmax(0, 1.08fr); gap:18px; align-items:start; }
+.kartu{
+  background:var(--kartu); border:1px solid var(--garis); border-radius:var(--radius);
+  padding:22px; box-shadow:var(--bayang-kartu);
+}
+.kartu h2{ font-size:1.25rem; line-height:1.25; letter-spacing:-.01em; }
+.kartu .sub{ color:var(--redup); font-size:.88rem; margin-top:4px; }
+
+.grid-dua{ display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:16px; }
+.field{ display:flex; flex-direction:column; gap:6px; }
+.field label{ font-size:.88rem; font-weight:700; }
+.field.penuh{ grid-column:1 / -1; }
+.input{
+  width:100%; padding:11px 13px; font:inherit; font-size:1rem; color:var(--tinta);
+  background:var(--kartu); border:1.5px solid var(--garis-kuat); border-radius:12px;
+  outline:none; transition:border-color var(--transisi), box-shadow var(--transisi);
+}
+.input:focus{ border-color:var(--spidol); box-shadow:0 0 0 4px var(--spidol-tint); }
+.input::placeholder{ color:var(--garis-kuat); }
+select.input{ appearance:none; background-image:url("data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%236A6255' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 13px center; padding-right:36px; }
+
+fieldset{ border:0; margin-top:18px; }
+legend{ font-size:.88rem; font-weight:700; margin-bottom:8px; }
+.pilih-tipe{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.opsi-tipe{
+  display:flex; align-items:flex-start; gap:9px; padding:11px 12px;
+  border:1.5px solid var(--garis); border-radius:12px; background:#FCFAF5;
+  transition:border-color var(--transisi), background var(--transisi);
+}
+.opsi-tipe:hover{ border-color:var(--spidol-garis); }
+.opsi-tipe:has(input:checked){ border-color:var(--spidol); background:var(--spidol-tint); }
+.opsi-tipe input{ width:18px; height:18px; margin-top:2px; accent-color:var(--spidol); flex:0 0 auto; }
+.opsi-tipe b{ display:block; font-size:.95rem; line-height:1.25; }
+.opsi-tipe small{ display:block; color:var(--redup); font-size:.78rem; line-height:1.3; margin-top:2px; }
+
+.toggle-baris{ display:flex; flex-wrap:wrap; gap:10px 16px; margin-top:16px; }
+.toggle-baris label{ display:inline-flex; align-items:center; gap:8px; font-size:.9rem; }
+.toggle-baris input{ width:18px; height:18px; accent-color:var(--spidol); }
+
+.kepala-hasil{ display:flex; align-items:flex-start; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+.tombol{
+  display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  min-height:48px; padding:10px 18px; border:none; border-radius:var(--radius-sedang);
+  font:inherit; font-weight:700; font-size:.98rem;
+  transition:transform .1s ease, background var(--transisi), border-color var(--transisi);
+}
+.tombol:active:not(:disabled){ transform:translateY(1px) scale(.99); }
+.tombol.utama{ background:var(--spidol); color:#fff; box-shadow:0 1px 0 rgba(11,91,85,.35); }
+.tombol.utama:hover:not(:disabled){ background:var(--spidol-tua); }
+.tombol.abu{ background:var(--kartu); color:var(--tinta); border:2px solid var(--garis-kuat); }
+.tombol.abu:hover:not(:disabled){ background:#F5F0E6; }
+.tombol:disabled{ opacity:.45; }
+
+.preview{
+  width:100%; min-height:540px; margin-top:14px; padding:16px;
+  font-family:"Cascadia Code", Consolas, "Courier New", monospace;
+  font-size:.86rem; line-height:1.55; white-space:pre; overflow:auto;
+  color:var(--tinta); background:#FCFAF5; border:1.5px solid var(--garis);
+  border-radius:14px; resize:vertical; cursor:text;
+}
+.preview:focus{ border-color:var(--spidol); box-shadow:0 0 0 4px var(--spidol-tint); outline:none; }
+.baris-status{ display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-top:10px; }
+.status-teks{ color:var(--redup); font-size:.83rem; }
+.status-teks.ingat{ color:var(--jingga-tua); }
+
+.panduan{ margin-top:18px; }
+.panduan h2{ font-size:1.2rem; }
+.panduan .sub{ color:var(--redup); font-size:.88rem; margin-top:4px; }
+.daftar-tag{ display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:10px; margin-top:14px; }
+.kartu-tag{ border:1px solid var(--garis); border-radius:12px; padding:12px 13px; background:#FCFAF5; }
+.kartu-tag code{ font-family:"Cascadia Code", Consolas, monospace; font-weight:700; font-size:.85rem; color:var(--spidol-tua); }
+.kartu-tag p{ font-size:.82rem; color:var(--redup); margin-top:3px; line-height:1.4; }
+
+.toast{
+  position:fixed; left:50%; bottom:calc(20px + env(safe-area-inset-bottom));
+  transform:translate(-50%, 16px); opacity:0; pointer-events:none;
+  background:var(--tinta); color:#fff; padding:10px 16px; border-radius:12px;
+  font-size:.9rem; font-weight:700; box-shadow:0 10px 30px rgba(46,43,37,.25);
+  transition:opacity .18s ease, transform .18s ease; z-index:20; max-width:calc(100vw - 32px);
+}
+.toast.tampil{ opacity:1; transform:translate(-50%, 0); }
+
+footer{ margin-top:24px; color:var(--redup); font-size:.84rem; text-align:center; }
+footer a{ font-weight:700; }
+
+@media (max-width: 860px){
+  .tata-letak{ grid-template-columns:1fr; }
+  .preview{ min-height:420px; }
+  .daftar-tag{ grid-template-columns:1fr 1fr; }
+}
+@media (max-width: 540px){
+  body{ font-size:16px; }
+  .kontainer{ padding:18px 14px 32px; }
+  .kartu{ padding:18px; }
+  .grid-dua{ grid-template-columns:1fr; }
+  .pilih-tipe{ grid-template-columns:1fr; }
+  .daftar-tag{ grid-template-columns:1fr; }
+  .tautan-kembali span.teks{ display:none; }
+  .preview{ min-height:360px; font-size:.8rem; }
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-isi">
+    <a class="merek" href="/">
+      <img src="/icon-192.png" alt="">
+      <span>CBT SD <span style="color:var(--redup);font-weight:400">/ Template Soal</span></span>
+    </a>
+    <a class="tautan-kembali" href="/" aria-label="Kembali ke aplikasi ujian">
+      <span aria-hidden="true">&#8592;</span> <span class="teks">Aplikasi Ujian</span>
+    </a>
+  </div>
+</header>
+
+<main class="kontainer">
+  <section class="hero">
+    <span class="chip">Alat Guru</span>
+    <h1>Template Soal CBT</h1>
+    <p>Atur mapel dan pilih tipe soal yang dibutuhkan, lalu salin template ke Pastebin. Semua tipe di bawah sudah mengikuti format yang dibaca aplikasi ujian.</p>
+  </section>
+
+  <div class="tata-letak">
+    <section class="kartu" aria-labelledby="judul-pengaturan">
+      <h2 id="judul-pengaturan">Pengaturan Template</h2>
+      <p class="sub">Bagian yang tidak dicentang tidak akan dimasukkan.</p>
+
+      <div class="grid-dua">
+        <div class="field">
+          <label for="in-mapel">Mapel</label>
+          <input id="in-mapel" class="input" type="text" value="IPAS" placeholder="Contoh: IPAS" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="in-durasi">Durasi (menit)</label>
+          <input id="in-durasi" class="input" type="number" value="40" min="1" max="600" inputmode="numeric">
+        </div>
+        <div class="field penuh">
+          <label for="in-judul">Judul ujian</label>
+          <input id="in-judul" class="input" type="text" value="Latihan Soal" placeholder="Contoh: Latihan Bab 3" autocomplete="off">
+        </div>
+      </div>
+
+      <div class="toggle-baris">
+        <label><input id="cek-soal" type="checkbox" checked> Acak urutan soal</label>
+        <label><input id="cek-opsi" type="checkbox" checked> Acak urutan opsi</label>
+        <label><input id="cek-nilai" type="checkbox" checked> Tampilkan nilai</label>
+      </div>
+
+      <div class="grid-dua" style="margin-top:14px">
+        <div class="field">
+          <label for="in-pgkmode">Mode penilaian PGK</label>
+          <select id="in-pgkmode" class="input">
+            <option value="parsial">Parsial (skor sebagian)</option>
+            <option value="semua">Semua benar baru dapat skor</option>
+          </select>
+        </div>
+      </div>
+
+      <fieldset>
+        <legend>Tipe soal yang disertakan</legend>
+        <div class="pilih-tipe">
+          <label class="opsi-tipe"><input type="checkbox" data-tipe="PG" checked><span><b>PG</b><small>Pilihan ganda, satu jawaban</small></span></label>
+          <label class="opsi-tipe"><input type="checkbox" data-tipe="PGK" checked><span><b>PGK</b><small>Pilihan ganda, banyak jawaban</small></span></label>
+          <label class="opsi-tipe"><input type="checkbox" data-tipe="JODOH" checked><span><b>JODOH</b><small>Menjodohkan dua daftar</small></span></label>
+          <label class="opsi-tipe"><input type="checkbox" data-tipe="BS" checked><span><b>BS</b><small>Benar atau salah</small></span></label>
+          <label class="opsi-tipe"><input type="checkbox" data-tipe="ISIAN" checked><span><b>ISIAN</b><small>Isian singkat</small></span></label>
+          <label class="opsi-tipe"><input type="checkbox" data-tipe="URAIAN" checked><span><b>URAIAN</b><small>Jawaban panjang, dinilai guru</small></span></label>
+        </div>
+      </fieldset>
+    </section>
+
+    <section class="kartu" aria-labelledby="judul-hasil">
+      <div class="kepala-hasil">
+        <div>
+          <h2 id="judul-hasil">Hasil Template</h2>
+          <p class="sub">Tempel seluruh isi ini ke Pastebin (Unlisted), lalu bagikan kode terakhir URL RAW-nya.</p>
+        </div>
+        <button id="btn-salin" class="tombol utama" type="button">Salin Template</button>
+      </div>
+      <textarea id="preview" class="preview" readonly spellcheck="false" aria-label="Isi template soal"></textarea>
+      <div class="baris-status">
+        <span id="status" class="status-teks"></span>
+        <button id="btn-reset" class="tombol abu" type="button" style="min-height:40px;padding:8px 13px;font-size:.86rem">Atur ulang</button>
+      </div>
+    </section>
+  </div>
+
+  <section class="kartu panduan" aria-labelledby="judul-panduan">
+    <h2 id="judul-panduan">Arti Tag Penting</h2>
+    <p class="sub">Tag ditulis di awal baris. Jangan hapus tanda kurung siku.</p>
+    <div class="daftar-tag">
+      <div class="kartu-tag"><code>[MAPEL]</code><p>Nama mapel, harus sama dengan daftar mapel di config.</p></div>
+      <div class="kartu-tag"><code>[JUDUL]</code><p>Judul ujian yang tampil ke siswa.</p></div>
+      <div class="kartu-tag"><code>[DURASI]</code><p>Lama pengerjaan dalam menit.</p></div>
+      <div class="kartu-tag"><code>[SECTION]</code><p>Memulai kelompok soal dengan tipe yang sama.</p></div>
+      <div class="kartu-tag"><code>[TYPE]</code><p>PG, PGK, JODOH, BS, ISIAN, atau URAIAN.</p></div>
+      <div class="kartu-tag"><code>[QUESTION]</code><p>Penanda awal satu soal.</p></div>
+      <div class="kartu-tag"><code>[ANSWER]</code><p>Kunci jawaban. PGK pisahkan dengan koma, contoh <code>a,c</code>.</p></div>
+      <div class="kartu-tag"><code>[KEY]</code><p>Pedoman penilaian untuk soal URAIAN.</p></div>
+      <div class="kartu-tag"><code>[SCORE]</code><p>Skor maksimal untuk soal tersebut.</p></div>
+      <div class="kartu-tag"><code>[LEFT] / [RIGHT]</code><p>Daftar kiri dan kanan untuk soal JODOH.</p></div>
+      <div class="kartu-tag"><code>[ACAK]</code><p>Acak soal dan/atau opsi. Contoh: <code>soal,opsi</code>.</p></div>
+      <div class="kartu-tag"><code>[SHOWSCORE]</code><p><code>ya</code> atau <code>tidak</code> untuk menampilkan nilai.</p></div>
+    </div>
+  </section>
+
+  <footer>Template ini melengkapi <a href="/">aplikasi ujian CBT SD</a>. Simpan file soal sebagai paste baru setiap ujian.</footer>
+</main>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+'use strict';
+
+const TIPE = {
+  PG: {
+    nama: 'Pilihan Ganda',
+    instruksi: 'Pilihlah jawaban yang paling tepat!',
+    buat: (n) =>
+      '[QUESTION]\n' + n + '.\n' +
+      'Tulis pertanyaan pilihan ganda di sini.\n' +
+      'a. Pilihan A\n' +
+      'b. Pilihan B\n' +
+      'c. Pilihan C\n' +
+      'd. Pilihan D\n' +
+      '[ANSWER] a\n' +
+      '[SCORE] 1'
+  },
+  PGK: {
+    nama: 'Pilihan Ganda Kompleks',
+    instruksi: 'Pilihlah semua jawaban yang benar!',
+    buat: (n) =>
+      '[QUESTION]\n' + n + '.\n' +
+      'Tulis pertanyaan dengan lebih dari satu jawaban benar.\n' +
+      'a. Pilihan A\n' +
+      'b. Pilihan B\n' +
+      'c. Pilihan C\n' +
+      'd. Pilihan D\n' +
+      '[ANSWER] a,c\n' +
+      '[SCORE] 2'
+  },
+  JODOH: {
+    nama: 'Menjodohkan',
+    instruksi: 'Jodohkan pasangan berikut dengan tepat!',
+    buat: (n) =>
+      '[QUESTION]\n' + n + '.\n' +
+      'Jodohkan pasangan berikut dengan tepat.\n' +
+      '[LEFT]\n' +
+      '1. Pasangan kiri 1\n' +
+      '2. Pasangan kiri 2\n' +
+      '3. Pasangan kiri 3\n' +
+      '[RIGHT]\n' +
+      'a. Pasangan kanan 1\n' +
+      'b. Pasangan kanan 2\n' +
+      'c. Pasangan kanan 3\n' +
+      '[ANSWER] 1-b,2-c,3-a\n' +
+      '[SCORE] 3'
+  },
+  BS: {
+    nama: 'Benar atau Salah',
+    instruksi: 'Tentukan apakah pernyataan berikut benar atau salah!',
+    buat: (n) =>
+      '[QUESTION]\n' + n + '.\n' +
+      'Tulis pernyataan yang akan dinilai benar atau salah.\n' +
+      '[ANSWER] B\n' +
+      '[SCORE] 1'
+  },
+  ISIAN: {
+    nama: 'Isian Singkat',
+    instruksi: 'Isilah dengan jawaban yang tepat!',
+    buat: (n) =>
+      '[QUESTION]\n' + n + '.\n' +
+      'Tulis pertanyaan isian singkat di sini.\n' +
+      '[ANSWER] jawaban utama | jawaban alternatif\n' +
+      '[SCORE] 1'
+  },
+  URAIAN: {
+    nama: 'Uraian',
+    instruksi: 'Jawablah pertanyaan berikut dengan jelas!',
+    buat: (n) =>
+      '[QUESTION]\n' + n + '.\n' +
+      'Tulis pertanyaan uraian di sini.\n' +
+      '[KEY] Tulis kunci jawaban atau pedoman penilaian.\n' +
+      '[SCORE] 5'
+  }
+};
+
+const URUTAN = ['PG', 'PGK', 'JODOH', 'BS', 'ISIAN', 'URAIAN'];
+
+const el = (id) => document.getElementById(id);
+let toastTimer = null;
+
+function bersihkan(teks, cadangan) {
+  const v = String(teks || '').replace(/\s+/g, ' ').trim();
+  return v || cadangan;
+}
+
+function buatTemplate() {
+  const mapel = bersihkan(el('in-mapel').value, 'NAMA MAPEL');
+  const judul = bersihkan(el('in-judul').value, 'Judul Ujian');
+  const durasi = Math.max(1, parseInt(el('in-durasi').value, 10) || 60);
+  const dipilih = Array.from(document.querySelectorAll('[data-tipe]'))
+    .filter((c) => c.checked)
+    .map((c) => c.dataset.tipe);
+
+  const acak = [];
+  if (el('cek-soal').checked) acak.push('soal');
+  if (el('cek-opsi').checked) acak.push('opsi');
+
+  const baris = [
+    '[MAPEL] ' + mapel,
+    '[JUDUL] ' + judul,
+    '[DURASI] ' + durasi
+  ];
+  if (acak.length) baris.push('[ACAK] ' + acak.join(','));
+  baris.push('[SHOWSCORE] ' + (el('cek-nilai').checked ? 'ya' : 'tidak'));
+  baris.push('[PGKMODE] ' + el('in-pgkmode').value);
+
+  if (!dipilih.length) {
+    return { teks: baris.join('\n'), bagian: 0, soal: 0 };
+  }
+
+  let nomor = 1;
+  baris.push('');
+  dipilih.forEach((tipe, i) => {
+    const huruf = String.fromCharCode(65 + i);
+    const info = TIPE[tipe];
+    baris.push('[SECTION]');
+    baris.push('[TYPE] ' + tipe);
+    baris.push(huruf + '.');
+    baris.push(info.instruksi);
+    baris.push('');
+    baris.push(info.buat(nomor));
+    baris.push('');
+    nomor += 1;
+  });
+
+  return { teks: baris.join('\n').replace(/\n+$/, '\n'), bagian: dipilih.length, soal: nomor - 1 };
+}
+
+function perbarui() {
+  const hasil = buatTemplate();
+  const preview = el('preview');
+  preview.value = hasil.teks;
+  const status = el('status');
+  const btn = el('btn-salin');
+  if (!hasil.bagian) {
+    preview.value = hasil.teks + '\n\n# Pilih minimal satu tipe soal untuk melengkapi template.';
+    status.textContent = 'Belum ada tipe soal yang dipilih.';
+    status.classList.add('ingat');
+    btn.disabled = true;
+  } else {
+    status.textContent = hasil.bagian + ' bagian, ' + hasil.soal + ' contoh soal.';
+    status.classList.remove('ingat');
+    btn.disabled = false;
+  }
+}
+
+function toast(pesan) {
+  const t = el('toast');
+  t.textContent = pesan;
+  t.classList.add('tampil');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('tampil'), 1800);
+}
+
+async function salinTemplate() {
+  const preview = el('preview');
+  const teks = preview.value;
+  let ok = false;
+  try {
+    await navigator.clipboard.writeText(teks);
+    ok = true;
+  } catch (e) {
+    preview.focus();
+    preview.select();
+    try { ok = document.execCommand('copy'); } catch (err) { ok = false; }
+  }
+  if (ok) {
+    const btn = el('btn-salin');
+    const label = btn.textContent;
+    btn.textContent = 'Tersalin!';
+    setTimeout(() => { btn.textContent = label; }, 1600);
+    toast('Template disalin. Tempel ke Pastebin.');
+  } else {
+    toast('Gagal menyalin otomatis. Pilih teks lalu salin manual.');
+  }
+}
+
+function aturUlang() {
+  el('in-mapel').value = 'IPAS';
+  el('in-judul').value = 'Latihan Soal';
+  el('in-durasi').value = '40';
+  el('cek-soal').checked = true;
+  el('cek-opsi').checked = true;
+  el('cek-nilai').checked = true;
+  el('in-pgkmode').value = 'parsial';
+  document.querySelectorAll('[data-tipe]').forEach((c) => { c.checked = true; });
+  perbarui();
+  toast('Pengaturan dikembalikan ke awal.');
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  ['in-mapel', 'in-judul', 'in-durasi', 'in-pgkmode'].forEach((id) => {
+    el(id).addEventListener('input', perbarui);
+    el(id).addEventListener('change', perbarui);
+  });
+  ['cek-soal', 'cek-opsi', 'cek-nilai'].forEach((id) => el(id).addEventListener('change', perbarui));
+  document.querySelectorAll('[data-tipe]').forEach((c) => c.addEventListener('change', perbarui));
+  el('btn-salin').addEventListener('click', salinTemplate);
+  el('btn-reset').addEventListener('click', aturUlang);
+  perbarui();
+});
+</script>
+</body>
+</html>
