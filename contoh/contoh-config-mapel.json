@@ -1,0 +1,7 @@
+{
+  "mapel": [
+    { "nama": "English", "url": "https://script.google.com/macros/s/DEPLOYMENT_ID_ENGLISH/exec" },
+    { "nama": "IPAS", "url": "https://script.google.com/macros/s/DEPLOYMENT_ID_IPAS/exec" },
+    { "nama": "Matematika", "url": "https://script.google.com/macros/s/DEPLOYMENT_ID_MATEMATIKA/exec" }
+  ]
+}

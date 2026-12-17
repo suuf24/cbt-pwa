@@ -1,0 +1,106 @@
+[MAPEL] IPAS
+[JUDUL] Latihan Bab 3 - Ciri Makhluk Hidup
+[DURASI] 40
+[ACAK] soal,opsi
+[SHOWSCORE] ya
+[PGKMODE] parsial
+
+[SECTION]
+[TYPE] PG
+A.
+Pilihlah jawaban yang paling tepat!
+
+[QUESTION]
+1.
+Apa warna daun yang sehat?
+a. Merah
+b. Biru
+c. Hijau
+d. Hitam
+[ANSWER] c
+[SCORE] 2
+
+[QUESTION]
+2.
+Hewan berikut yang mengalami metamorfosis sempurna adalah ....
+a. Kucing
+b. Kupu-kupu
+c. Sapi
+d. Ayam
+[ANSWER] b
+[SCORE] 2
+
+[SECTION]
+[TYPE] PGK
+B.
+Pilihlah semua jawaban yang benar!
+
+[QUESTION]
+3.
+Manakah yang termasuk hewan berkaki empat?
+a. Kucing
+b. Ayam
+c. Sapi
+d. Ikan
+[ANSWER] a,c
+[SCORE] 3
+
+[SECTION]
+[TYPE] JODOH
+C.
+Jodohkan hewan dengan suaranya!
+
+[QUESTION]
+4.
+Jodohkan hewan dengan suaranya!
+[LEFT]
+1. Kucing
+2. Ayam
+3. Sapi
+[RIGHT]
+a. Kukuruyuk
+b. Mooo
+c. Meong
+[ANSWER] 1-c,2-a,3-b
+[SCORE] 3
+
+[SECTION]
+[TYPE] BS
+D.
+Tentukan apakah pernyataan berikut benar atau salah!
+
+[QUESTION]
+5.
+Matahari terbit dari arah timur.
+[ANSWER] B
+[SCORE] 1
+
+[QUESTION]
+6.
+Tentukan benar atau salah pernyataan berikut!
+a. Air mendidih pada suhu 100 derajat Celsius.
+b. Ikan bernapas dengan paru-paru.
+[ANSWER] a=B,b=S
+[SCORE] 2
+
+[SECTION]
+[TYPE] ISIAN
+E.
+Isilah dengan jawaban yang tepat!
+
+[QUESTION]
+7.
+Ibu kota Indonesia adalah ....
+[ANSWER] Jakarta | DKI Jakarta
+[SCORE] 2
+
+[SECTION]
+[TYPE] URAIAN
+F.
+Jawablah pertanyaan berikut dengan jelas!
+
+[QUESTION]
+8.
+Jelaskan manfaat menjaga kebersihan lingkungan!
+[KEY] Mencegah penyakit, lingkungan jadi nyaman, mengurangi banjir
+[SCORE] 10

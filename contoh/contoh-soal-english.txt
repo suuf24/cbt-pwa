@@ -1,0 +1,106 @@
+[MAPEL] English
+[JUDUL] Vocabulary Test - Things Around Us
+[DURASI] 30
+[ACAK] soal
+[SHOWSCORE] ya
+[PGKMODE] parsial
+
+[SECTION]
+[TYPE] PG
+A.
+Choose the correct answer!
+
+[QUESTION]
+1.
+What is the English word for "buku"?
+a. Pen
+b. Book
+c. Bag
+d. Chair
+[ANSWER] b
+[SCORE] 2
+
+[QUESTION]
+2.
+"Apel" in English is ....
+a. Orange
+b. Grape
+c. Apple
+d. Banana
+[ANSWER] c
+[SCORE] 2
+
+[SECTION]
+[TYPE] PGK
+B.
+Choose all the correct answers!
+
+[QUESTION]
+3.
+Which of these are animals?
+a. Cat
+b. Table
+c. Dog
+d. Cupboard
+[ANSWER] a,c
+[SCORE] 3
+
+[SECTION]
+[TYPE] JODOH
+C.
+Match the English words with the Indonesian meanings!
+
+[QUESTION]
+4.
+Match the words with the meanings!
+[LEFT]
+1. Cat
+2. Bird
+3. Fish
+[RIGHT]
+a. Ikan
+b. Kucing
+c. Burung
+[ANSWER] 1-b,2-c,3-a
+[SCORE] 3
+
+[SECTION]
+[TYPE] BS
+D.
+True or false!
+
+[QUESTION]
+5.
+"Pencil" means penghapus.
+[ANSWER] S
+[SCORE] 1
+
+[QUESTION]
+6.
+True or false the statements below!
+a. "Table" means meja.
+b. "Window" means pintu.
+[ANSWER] a=B,b=S
+[SCORE] 2
+
+[SECTION]
+[TYPE] ISIAN
+E.
+Fill in the blank!
+
+[QUESTION]
+7.
+The English word for "guru" is ....
+[ANSWER] teacher
+[SCORE] 2
+
+[SECTION]
+[TYPE] URAIAN
+F.
+Answer the question!
+
+[QUESTION]
+8.
+Introduce yourself in English! (name, class, and age)
+[KEY] My name is Fahri. I am in class four. I am ten years old.
+[SCORE] 10

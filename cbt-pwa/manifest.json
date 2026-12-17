@@ -1,0 +1,17 @@
+{
+  "name": "CBT SD - Aplikasi Ujian Siswa",
+  "short_name": "CBT SD",
+  "description": "Aplikasi ujian berbasis komputer untuk siswa SD/MI: login, pilih mapel, kerjakan soal, kirim jawaban.",
+  "lang": "id",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FBF7EF",
+  "theme_color": "#FBF7EF",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
