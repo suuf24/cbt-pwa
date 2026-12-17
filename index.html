@@ -673,7 +673,7 @@ const PENGATURAN = {
   PROXY_API: "/api/proxy",   /* proxy serverless Vercel (api/proxy.js); bila PWA di GitHub Pages, isi URL penuh: "https://nama-project.vercel.app/api/proxy" */
   GUNAKAN_PROXY_CORS: true,  /* cadangan otomatis jika Pastebin diblokir CORS browser */
   JEDA_ANTREAN_DETIK: 30,    /* seberapa sering antrean kirim ulang dicoba */
-  VERSI_APLIKASI: "1.3.1"
+  VERSI_APLIKASI: "1.3.2"
 };
 
 /* ============================= UTIL DASAR ============================ */
@@ -1275,6 +1275,7 @@ function kunciSelesai(u, kode){ return 'cbt_selesai_' + u + '_' + kode; }
 
 const app = {
   user: '', nama: '', mapel: '', url: '', kode: '', kodeTautan: '',
+  kodeTautanDiproses: false,
   ujian: null, mulai: 0, index: 0, jawaban: {}, ragu: {},
   demo: false, timerId: null, waktuHabis: false, mengirim: false
 };
@@ -1289,6 +1290,7 @@ function kodeDariTautan(){
 }
 
 let simpanTimer = null;
+let indikatorTimer = null;
 function simpanSesi(){
   if (!app.ujian || !app.user) return;
   const data = {
@@ -1299,10 +1301,9 @@ function simpanSesi(){
   try { localStorage.setItem(kunciSesi(app.user, app.kode), JSON.stringify(data)); } catch (e){ /* penuh: abaikan */ }
   const ind = $('indikator-simpan');
   ind.classList.add('muncul');
-  clearTimeout(simpanTimer);
-  simpanTimer = setTimeout(() => ind.classList.remove('muncul'), 1400);
+  clearTimeout(indikatorTimer);
+  indikatorTimer = setTimeout(() => ind.classList.remove('muncul'), 1400);
 }
-function simpanSesiDebounce(){ clearTimeout(simpanTimer); setTimeout(simpanSesi, 350); }
 
 function scanSesiAktif(u){
   const hasil = [];
@@ -1372,6 +1373,9 @@ function masuk(){
   }
   g.classList.remove('tampil');
   app.user = v;
+  app.ujian = null;
+  app.demo = false;
+  app.kodeTautanDiproses = false;
   localStorage.setItem('cbt_user', v);
   const namaCache = localStorage.getItem('cbt_nama_' + v) || '';
   app.nama = namaCache;
@@ -1439,16 +1443,17 @@ function renderMapel(daftar){
     b.onclick = () => pilihMapel(daftar[parseInt(b.dataset.i, 10)]);
   });
   renderBannerSesi();
-  if (app.user && !app.nama && daftar.length) ambilNama(daftar[0].url);
-  if (app.kodeTautan && !window.__kodeTautanDiproses) {
-    window.__kodeTautanDiproses = true;
+  const mapelBerUrl = daftar.find((m) => m && m.url);
+  if (app.user && !app.nama && mapelBerUrl) ambilNama(mapelBerUrl.url);
+  if (app.kodeTautan && !app.kodeTautanDiproses) {
+    app.kodeTautanDiproses = true;
     if (daftar.length === 1) {
       pilihMapel(daftar[0]);
     } else if (daftar.length > 1) {
       (async () => {
         let target = null;
         try {
-          const firstUrl = daftar[0] && daftar[0].url;
+          const firstUrl = mapelBerUrl && mapelBerUrl.url;
           const proxyApps = firstUrl ? firstUrl + '?action=soal&kode=' + encodeURIComponent(app.kodeTautan) : null;
           const teks = await ambilTeks('https://pastebin.com/raw/' + encodeURIComponent(app.kodeTautan), proxyApps);
           const hasil = parseSoal(teks);
@@ -1486,6 +1491,7 @@ function renderBannerSesi(){
 function pilihMapel(m){
   app.mapel = String(m.nama || '').trim();
   app.url = String(m.url || '').trim();
+  app.demo = false;
   app.nama = localStorage.getItem('cbt_nama_' + app.user) || app.nama || '';
   $('sapa-user').textContent = app.nama || app.user;
   $('chip-mapel-kode').textContent = app.mapel;
@@ -1529,7 +1535,16 @@ async function periksaKode(){
   }
   const selesaiData = localStorage.getItem(kunciSelesai(app.user, kode));
   if (selesaiData){
-    try { renderSelesai(JSON.parse(selesaiData)); tampilLayar('selesai'); return; } catch (e){ /* lanjut */ }
+    try {
+      const data = JSON.parse(selesaiData);
+      if (data.status === 'gagalServer'){
+        const sesiLama = localStorage.getItem(kunciSesi(app.user, kode));
+        if (sesiLama){ app.kode = kode; lanjutSesi(JSON.parse(sesiLama)); return; }
+        localStorage.removeItem(kunciSelesai(app.user, kode));
+      } else {
+        renderSelesai(data); tampilLayar('selesai'); return;
+      }
+    } catch (e){ /* lanjut */ }
   }
   const btn = $('btn-periksa');
   setTombolProses(btn, true, 'Mengambil soal...');
@@ -1968,6 +1983,11 @@ async function kirim(){
     app.mengirim = false;
     return;
   }
+  if (!app.url){
+    app.mengirim = false;
+    layarSelesaiGagal('GAGAL_SERVER', 'URL mapel belum diatur.');
+    return;
+  }
   tampilLayar('selesai');
   setStatusSelesai('Mengirim jawaban...', 'Tunggu sebentar, jangan tutup aplikasi.');
   $('selesai-nilai').innerHTML = '';
@@ -2079,11 +2099,11 @@ function renderSelesai(data){
   } else if (data.status === 'ditolak'){
     ikonKelas = 'merah';
     judul = 'Pengiriman Ditolak';
-    detail = data.pesan || PESAN_GALAT.WAKTU_TERLAMPAUI;
+    detail = esc(data.pesan || PESAN_GALAT.WAKTU_TERLAMPAUI);
   } else {
     ikonKelas = 'merah';
     judul = 'Belum Terkirim';
-    detail = data.pesan || 'Terjadi masalah saat mengirim.';
+    detail = esc(data.pesan || 'Terjadi masalah saat mengirim.');
   }
   $('selesai-ikon').className = 'ikon-besar ' + ikonKelas;
   $('selesai-ikon').innerHTML = ikonPath;
@@ -2093,9 +2113,9 @@ function renderSelesai(data){
   if (data.status === 'terkirim' && data.tampil && data.nilai != null){
     nilaiEl.innerHTML = '<div class="kartu tengah">' +
       '<p class="kecil redup">Nilai otomatis ujian ' + esc(data.kode) + '</p>' +
-      '<div class="nilai-besar">' + data.nilai + '</div>' +
-      '<div class="nilai-maks">dari ' + data.maks + ' poin otomatis</div>' +
-      (data.maksUraian ? '<p class="kecil redup mt-kecil">Soal uraian maksimal ' + data.maksUraian + ' poin akan diberi guru, lalu total dihitung otomatis di Spreadsheet.</p>' : '') +
+      '<div class="nilai-besar">' + esc(data.nilai) + '</div>' +
+      '<div class="nilai-maks">dari ' + esc(data.maks) + ' poin otomatis</div>' +
+      (data.maksUraian ? '<p class="kecil redup mt-kecil">Soal uraian maksimal ' + esc(data.maksUraian) + ' poin akan diberi guru, lalu total dihitung otomatis di Spreadsheet.</p>' : '') +
       '</div>';
   } else if (data.status === 'terkirim' && data.tampil === false){
     nilaiEl.innerHTML = '<div class="kartu tengah kecil redup">Nilai tidak ditampilkan ke siswa (diatur guru lewat tag [SHOWSCORE]).</div>';
@@ -2132,7 +2152,10 @@ function setStatusSelesai(judul, detail){
   $('selesai-detail').textContent = detail;
 }
 function kembaliKeMapel(){
+  clearInterval(app.timerId);
   app.ujian = null; app.kode = ''; app.jawaban = {}; app.ragu = {};
+  app.demo = false; app.mapel = ''; app.url = '';
+  app.kodeTautan = ''; app.kodeTautanDiproses = false;
   tampilLayar('mapel');
   muatConfig(false);
 }
@@ -2143,7 +2166,7 @@ function mulaiDemo(){
   app.mapel = 'IPAS';
   app.url = '';
   app.kode = 'DEMO';
-  app.nama = '';
+  app.nama = localStorage.getItem('cbt_nama_' + app.user) || app.nama || '';
   const teks = $('demo-soal').textContent;
   const hasil = parseSoal(teks);
   if (!hasil.ok){
@@ -2175,7 +2198,14 @@ function pasangEvent(){
     $('in-user').value = $('in-user').value.replace(/\D/g, '').slice(0, 4);
     perbaruiArtiUser();
   });
-  $('btn-ganti-user').onclick = () => { localStorage.removeItem('cbt_user'); app.user = ''; tampilLayar('login'); };
+  $('btn-ganti-user').onclick = () => {
+    clearInterval(app.timerId);
+    localStorage.removeItem('cbt_user');
+    app.user = ''; app.nama = ''; app.demo = false;
+    app.ujian = null; app.kode = ''; app.jawaban = {}; app.ragu = {};
+    app.mapel = ''; app.url = ''; app.kodeTautan = ''; app.kodeTautanDiproses = false;
+    tampilLayar('login');
+  };
   $('btn-kembali-mapel').onclick = () => tampilLayar('mapel');
   $('btn-periksa').onclick = periksaKode;
   $('in-kode').addEventListener('keydown', (e) => { if (e.key === 'Enter') periksaKode(); });

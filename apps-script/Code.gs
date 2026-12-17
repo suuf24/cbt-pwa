@@ -15,8 +15,8 @@
  * DEPLOY: Deploy > New deployment > Web app > Execute as: Me > Who has access: Anyone.
  *         Salin URL yang berakhir /exec ke Pastebin config mapel.
  *
- * CATATAN: blok antara //<PARSER-BLOK> dan //</PENILAI-BLOK> disalin otomatis
- * dari aplikasi siswa (scripts/src-cbt/core.js) agar logika selalu sama.
+ * CATATAN: blok antara //<PARSER-BLOK> dan //</PENILAI-BLOK> harus sama
+ * dengan blok yang ada di index.html agar logika selalu sama.
  */
 
 const KONFIG = {

@@ -112,7 +112,7 @@ module.exports = async function handler(req, res) {
     kirimJson(res, 502, { ok: false, error: 'GAGAL_MEMBACA_PASTEBIN' });
     return;
   }
-  if (teks.length > MAX_BYTES) {
+  if (Buffer.byteLength(teks, 'utf8') > MAX_BYTES) {
     kirimJson(res, 413, { ok: false, error: 'PASTEBIN_TERLALU_BESAR' });
     return;
   }

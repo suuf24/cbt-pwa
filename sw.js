@@ -2,7 +2,7 @@
    Navigasi memakai network-first agar pembaruan cepat sampai,
    aset statis memakai cache-first agar buka cepat dan tetap jalan offline. */
 
-const VERSI = 'cbt-sd-v1.3.2';
+const VERSI = 'cbt-sd-v1.3.3';
 const SHELL = [
   './',
   './index.html',
@@ -41,16 +41,19 @@ self.addEventListener('fetch', (kejadian) => {
 
   // Halaman (navigasi): network-first, cadangan cache, lalu index.html
   if (req.mode === 'navigate') {
+    const halamanTemplate = /^\/template\/?$/.test(url.pathname);
+    const kunciCache = halamanTemplate ? './template.html' : './index.html';
     kejadian.respondWith(
       fetch(req)
         .then((res) => {
           const salin = res.clone();
-          caches.open(VERSI).then((c) => c.put('./index.html', salin)).catch(() => null);
+          caches.open(VERSI).then((c) => c.put(kunciCache, salin)).catch(() => null);
           return res;
         })
         .catch(() =>
           caches
             .match(req)
+            .then((h) => h || caches.match(kunciCache))
             .then((h) => h || caches.match('./index.html'))
             .then((h) => h || new Response('Offline', { status: 503 }))
         )
