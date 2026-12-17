@@ -1455,7 +1455,7 @@ function renderMapel(daftar){
           const namaMapel = hasil && hasil.header ? hasil.header.mapel : '';
           if (namaMapel) target = daftar.find((m) => normTeks(m.nama).toLowerCase() === normTeks(namaMapel).toLowerCase());
         } catch (e) { /* abaikan, biarkan pengguna pilih mapel */ }
-        if (target) pilihMapel(target);
+        if (target && !app.mapel) pilihMapel(target);
       })();
     }
   }
