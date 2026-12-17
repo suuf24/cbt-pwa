@@ -424,6 +424,13 @@ select.input{ appearance:none; background-image:url("data:image/svg+xml;charset=
     </div>
 
     <div id="banner-sesi"></div>
+    <div id="kartu-kode-cepat" class="kartu mt">
+      <label for="in-kode-cepat" class="tebal">Load Kode Ujian</label>
+      <p class="hint mt-kecil">Punya kode dari gurumu? Masukkan di sini untuk langsung membuka soal.</p>
+      <input id="in-kode-cepat" class="input in-kode mt-kecil" maxlength="20" autocomplete="off" spellcheck="false" placeholder="Contoh: bTnybJ89">
+      <div id="galat-kode-cepat" class="pesan-galat"></div>
+      <button id="btn-kode-cepat" class="tombol utama penuh mt">Load Kode</button>
+    </div>
     <div id="status-mapel"></div>
     <div id="daftar-mapel"></div>
   </section>
@@ -673,7 +680,7 @@ const PENGATURAN = {
   PROXY_API: "/api/proxy",   /* proxy serverless Vercel (api/proxy.js); bila PWA di GitHub Pages, isi URL penuh: "https://nama-project.vercel.app/api/proxy" */
   GUNAKAN_PROXY_CORS: true,  /* cadangan otomatis jika Pastebin diblokir CORS browser */
   JEDA_ANTREAN_DETIK: 30,    /* seberapa sering antrean kirim ulang dicoba */
-  VERSI_APLIKASI: "1.3.2"
+  VERSI_APLIKASI: "1.3.3"
 };
 
 /* ============================= UTIL DASAR ============================ */
@@ -1275,7 +1282,7 @@ function kunciSelesai(u, kode){ return 'cbt_selesai_' + u + '_' + kode; }
 
 const app = {
   user: '', nama: '', mapel: '', url: '', kode: '', kodeTautan: '',
-  kodeTautanDiproses: false,
+  kodeTautanDiproses: false, daftarMapel: [], teksKodeSiap: null,
   ujian: null, mulai: 0, index: 0, jawaban: {}, ragu: {},
   demo: false, timerId: null, waktuHabis: false, mengirim: false
 };
@@ -1388,15 +1395,18 @@ function masuk(){
 async function muatConfig(paksa){
   const status = $('status-mapel');
   const daftarEl = $('daftar-mapel');
+  if (app.kodeTautan) $('in-kode-cepat').value = app.kodeTautan;
   if (!PENGATURAN.CONFIG_URL){
     status.innerHTML = '<div class="kartu jingga-muda"><b>Aplikasi belum dikonfigurasi.</b>' +
       '<p class="kecil mt-kecil">Isi <code>CONFIG_URL</code> di file index.html dengan URL Pastebin raw berisi daftar mapel (lihat README, Langkah 3). ' +
       'Untuk sementara kamu bisa mencoba contoh ujian tanpa internet.</p>' +
       '<button id="btn-demo" class="tombol utama penuh mt">Coba Contoh Ujian (Demo)</button></div>';
     daftarEl.innerHTML = '';
+    app.daftarMapel = [];
     const b = $('btn-demo');
     if (b) b.onclick = mulaiDemo;
     renderBannerSesi();
+    if (app.kodeTautan && !app.kodeTautanDiproses) muatKodeCepat();
     return;
   }
   let cache = null;
@@ -1429,6 +1439,7 @@ async function muatConfig(paksa){
     }
   }
   renderBannerSesi();
+  if (app.kodeTautan && !app.kodeTautanDiproses) muatKodeCepat();
 }
 function renderMapel(daftar){
   $('status-mapel').innerHTML = '';
@@ -1443,27 +1454,11 @@ function renderMapel(daftar){
     b.onclick = () => pilihMapel(daftar[parseInt(b.dataset.i, 10)]);
   });
   renderBannerSesi();
+  app.daftarMapel = daftar;
+  if (app.kodeTautan) $('in-kode-cepat').value = app.kodeTautan;
   const mapelBerUrl = daftar.find((m) => m && m.url);
   if (app.user && !app.nama && mapelBerUrl) ambilNama(mapelBerUrl.url);
-  if (app.kodeTautan && !app.kodeTautanDiproses) {
-    app.kodeTautanDiproses = true;
-    if (daftar.length === 1) {
-      pilihMapel(daftar[0]);
-    } else if (daftar.length > 1) {
-      (async () => {
-        let target = null;
-        try {
-          const firstUrl = mapelBerUrl && mapelBerUrl.url;
-          const proxyApps = firstUrl ? firstUrl + '?action=soal&kode=' + encodeURIComponent(app.kodeTautan) : null;
-          const teks = await ambilTeks('https://pastebin.com/raw/' + encodeURIComponent(app.kodeTautan), proxyApps);
-          const hasil = parseSoal(teks);
-          const namaMapel = hasil && hasil.header ? hasil.header.mapel : '';
-          if (namaMapel) target = daftar.find((m) => normTeks(m.nama).toLowerCase() === normTeks(namaMapel).toLowerCase());
-        } catch (e) { /* abaikan, biarkan pengguna pilih mapel */ }
-        if (target && !app.mapel) pilihMapel(target);
-      })();
-    }
-  }
+  if (app.kodeTautan && !app.kodeTautanDiproses) muatKodeCepat();
 }
 function inisialMapel(nama){
   const kata = String(nama || '').trim().split(/\s+/).filter(Boolean);
@@ -1485,6 +1480,68 @@ function renderBannerSesi(){
       if (s) lanjutSesi(s);
     };
   });
+}
+
+/* ----------------------------- load kode cepat ----------------------------- */
+async function muatKodeCepat(){
+  const input = $('in-kode-cepat');
+  const kode = input.value.trim();
+  const g = $('galat-kode-cepat');
+  g.classList.remove('tampil');
+  if (!/^[A-Za-z0-9_-]{4,}$/.test(kode)){
+    g.textContent = 'Kode ujian minimal 4 huruf/angka tanpa spasi. Contoh: bTnybJ89';
+    g.classList.add('tampil');
+    return;
+  }
+  app.kodeTautanDiproses = true;
+  const btn = $('btn-kode-cepat');
+  setTombolProses(btn, true, 'Mengambil soal...');
+  try {
+    const mapelBerUrl = (app.daftarMapel || []).find((m) => m && m.url);
+    const proxyApps = mapelBerUrl ? mapelBerUrl.url + '?action=soal&kode=' + encodeURIComponent(kode) : null;
+    const teks = await ambilTeks('https://pastebin.com/raw/' + encodeURIComponent(kode), proxyApps);
+    const hasil = parseSoal(teks);
+    if (!hasil.ok){
+      g.textContent = 'Format soal masih bermasalah. Beritahu gurumu untuk memperbaikinya.';
+      g.classList.add('tampil');
+      return;
+    }
+    const daftar = app.daftarMapel || [];
+    const namaMapel = hasil.header.mapel || '';
+    let target = null;
+    if (daftar.length === 1) target = daftar[0];
+    else if (daftar.length > 1 && namaMapel){
+      target = daftar.find((m) => normTeks(m.nama).toLowerCase() === normTeks(namaMapel).toLowerCase());
+    }
+    if (daftar.length > 1 && !target){
+      g.textContent = 'Mapel "' + (namaMapel || '-') + '" tidak ada di daftar mapel.';
+      g.classList.add('tampil');
+      return;
+    }
+    app.kodeTautan = kode;
+    app.teksKodeSiap = { kode: kode, teks: teks };
+    if (target){
+      pilihMapel(target);
+      return;
+    }
+    app.mapel = namaMapel || 'Umum';
+    app.url = '';
+    app.demo = false;
+    app.nama = localStorage.getItem('cbt_nama_' + app.user) || app.nama || '';
+    $('sapa-user').textContent = app.nama || app.user;
+    $('chip-mapel-kode').textContent = app.mapel;
+    $('in-kode').value = kode;
+    $('hasil-kode').innerHTML = '';
+    $('galat-kode').classList.remove('tampil');
+    tampilLayar('kode');
+    perbaruiSapa();
+    periksaKode();
+  } catch (e){
+    g.textContent = 'Kode tidak bisa diambil. Periksa kode dan koneksi internet.';
+    g.classList.add('tampil');
+  } finally {
+    setTombolProses(btn, false);
+  }
 }
 
 /* ----------------------------- pilih mapel ----------------------------- */
@@ -1549,8 +1606,14 @@ async function periksaKode(){
   const btn = $('btn-periksa');
   setTombolProses(btn, true, 'Mengambil soal...');
   try {
-    const proxyApps = app.url ? app.url + '?action=soal&kode=' + encodeURIComponent(kode) : null;
-    const teks = await ambilTeks('https://pastebin.com/raw/' + encodeURIComponent(kode), proxyApps);
+    let teks;
+    if (app.teksKodeSiap && app.teksKodeSiap.kode === kode){
+      teks = app.teksKodeSiap.teks;
+      app.teksKodeSiap = null;
+    } else {
+      const proxyApps = app.url ? app.url + '?action=soal&kode=' + encodeURIComponent(kode) : null;
+      teks = await ambilTeks('https://pastebin.com/raw/' + encodeURIComponent(kode), proxyApps);
+    }
     const hasil = parseSoal(teks);
     if (!hasil.ok){
       renderGalatKode(hasil.galat);
@@ -1607,6 +1670,7 @@ function renderInfoKode(hasil, kode){
     '</div>' +
     '<button id="btn-mulai-ujian" class="tombol utama penuh mt">Mulai Ujian</button>' +
     '<p class="hint">Jawaban tersimpan otomatis di HP. Kalau keluar aplikasi, kamu bisa lanjut lagi.</p>' +
+    (!app.url && !app.demo ? '<p class="hint" style="color:var(--jingga-tua)"><b>Catatan:</b> URL mapel belum diatur. Kode bisa dimuat, tetapi jawaban belum bisa dikirim sampai CONFIG_URL diisi.</p>' : '') +
     '</div>';
   $('btn-mulai-ujian').onclick = () => {
     app.kode = kode;
@@ -2155,7 +2219,8 @@ function kembaliKeMapel(){
   clearInterval(app.timerId);
   app.ujian = null; app.kode = ''; app.jawaban = {}; app.ragu = {};
   app.demo = false; app.mapel = ''; app.url = '';
-  app.kodeTautan = ''; app.kodeTautanDiproses = false;
+  app.kodeTautan = ''; app.kodeTautanDiproses = false; app.teksKodeSiap = null;
+  $('in-kode-cepat').value = '';
   tampilLayar('mapel');
   muatConfig(false);
 }
@@ -2203,12 +2268,15 @@ function pasangEvent(){
     localStorage.removeItem('cbt_user');
     app.user = ''; app.nama = ''; app.demo = false;
     app.ujian = null; app.kode = ''; app.jawaban = {}; app.ragu = {};
-    app.mapel = ''; app.url = ''; app.kodeTautan = ''; app.kodeTautanDiproses = false;
+    app.mapel = ''; app.url = ''; app.kodeTautan = ''; app.kodeTautanDiproses = false; app.teksKodeSiap = null;
+    $('in-kode-cepat').value = '';
     tampilLayar('login');
   };
   $('btn-kembali-mapel').onclick = () => tampilLayar('mapel');
   $('btn-periksa').onclick = periksaKode;
   $('in-kode').addEventListener('keydown', (e) => { if (e.key === 'Enter') periksaKode(); });
+  $('btn-kode-cepat').onclick = muatKodeCepat;
+  $('in-kode-cepat').addEventListener('keydown', (e) => { if (e.key === 'Enter') muatKodeCepat(); });
   $('btn-sebelum').onclick = () => pindahKe(app.index - 1);
   $('btn-berikut').onclick = () => {
     if (app.index >= app.ujian.daftar.length - 1) bukaKonfirmasi();
