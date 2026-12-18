@@ -2,6 +2,8 @@
   "rewrites": [
     { "source": "/code=:kode", "destination": "/index.html" },
     { "source": "/template", "destination": "/template.html" },
-    { "source": "/template/", "destination": "/template.html" }
+    { "source": "/template/", "destination": "/template.html" },
+    { "source": "/script", "destination": "/script.html" },
+    { "source": "/script/", "destination": "/script.html" }
   ]
 }

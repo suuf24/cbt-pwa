@@ -41,6 +41,12 @@ function keluaran(obj){
   return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
 }
 function normTeks(s){ return String(s == null ? '' : s).replace(/\s+/g, ' ').trim(); }
+function idSpreadsheet(nilai){
+  const v = normTeks(nilai);
+  if (!v) return '';
+  const m = v.match(/\/spreadsheets\/d\/([A-Za-z0-9_-]+)/);
+  return m ? m[1] : v;
+}
 function r2(n){ return Math.round(n * 100) / 100; }
 function setSama(a, b){
   const x = Array.from(new Set(a.map(function(v){ return String(v).toLowerCase(); }))).sort().join(',');
@@ -108,7 +114,7 @@ function parseSoal(teks){
     mapel: '', judul: '', durasi: 60,
     acakSoal: false, acakOpsi: false,
     tampilNilai: true, pgkMode: 'parsial',
-    toleransi: null, kodeKunci: ''
+    toleransi: null, kodeKunci: '', sheet: ''
   };
   const sections = [];
   let bagian = null, soal = null, mode = 'header', labelDipakai = false;
@@ -169,6 +175,7 @@ function parseSoal(teks){
         case 'PGKMODE': header.pgkMode = /^semua/i.test(val) ? 'semua' : 'parsial'; break;
         case 'TOLERANSI': { const t = parseInt(val, 10); if (!isNaN(t) && t >= 0) header.toleransi = t; break; }
         case 'KODEKUNCI': header.kodeKunci = val; break;
+        case 'SHEET': header.sheet = val; break;
         default: break; /* tag tak dikenal diabaikan */
       }
       continue;
@@ -507,9 +514,15 @@ function hitungNilai(daftar, jawaban, pgkMode){
 //</PENILAI-BLOK>
 
 /* ============================ Roster ============================ */
-function sheetRoster(){
-  const ss = KONFIG.ROSTER_ID ? SpreadsheetApp.openById(KONFIG.ROSTER_ID) : SpreadsheetApp.getActive();
+function sheetRoster(ssTarget){
+  let ss = KONFIG.ROSTER_ID ? SpreadsheetApp.openById(KONFIG.ROSTER_ID)
+    : (ssTarget || SpreadsheetApp.getActive());
   let sh = ss.getSheetByName('Roster');
+  /* Jika [SHEET] menunjuk Spreadsheet lain yang tidak punya Roster, pakai Roster sheet aktif. */
+  if (!sh && ssTarget && !KONFIG.ROSTER_ID){
+    ss = SpreadsheetApp.getActive();
+    sh = ss.getSheetByName('Roster');
+  }
   if (!sh){
     if (KONFIG.ROSTER_ID) lempar('ROSTER_TIDAK_ADA');
     sh = ss.insertSheet('Roster');
@@ -524,8 +537,8 @@ function isiHeaderRoster(sh){
   sh.setFrozenRows(1);
   sh.setColumnWidth(2, 220);
 }
-function cariRoster(username){
-  const sh = sheetRoster();
+function cariRoster(username, ssTarget){
+  const sh = sheetRoster(ssTarget);
   const data = sh.getDataRange().getValues();
   for (let i = 1; i < data.length; i++){
     if (normTeks(data[i][0]) === username){
@@ -606,17 +619,27 @@ function balas(body){
   if (!kode) lempar('KODE_TIDAK_ADA');
   if (!body.jawaban || typeof body.jawaban !== 'object') lempar('DATA_TIDAK_SAH', 'jawaban');
 
-  const roster = cariRoster(username);                       /* 1. ada di Roster? */
-  const teks = ambilSoal(kode);                              /* 2. ambil file soal */
+  const teks = ambilSoal(kode);                              /* 1. ambil file soal */
   const hasil = parseSoal(teks);
   if (!hasil.ok || !hasil.sections.some(function(b){ return b.soal.length > 0; })){
     lempar('FORMAT_SOAL_RUSAK', JSON.stringify(hasil.galat.slice(0, 5)));
   }
   if (hasil.header.mapel && mapel && normTeks(hasil.header.mapel).toLowerCase() !== mapel.toLowerCase()){
-    lempar('MAPEL_TIDAK_COCOK', hasil.header.mapel);         /* 3. mapel cocok? */
+    lempar('MAPEL_TIDAK_COCOK', hasil.header.mapel);         /* 2. mapel cocok? */
   }
 
-  const ss = SpreadsheetApp.getActive();
+  /* 3. Spreadsheet pengumpul: [SHEET] berisi ID/URL Spreadsheet; kosong = sheet aktif. */
+  let ss;
+  if (hasil.header.sheet){
+    const id = idSpreadsheet(hasil.header.sheet);
+    if (!id) lempar('SHEET_TIDAK_DITEMUKAN');
+    try { ss = SpreadsheetApp.openById(id); }
+    catch (e){ lempar('SHEET_TIDAK_DITEMUKAN'); }
+  } else {
+    ss = SpreadsheetApp.getActive();
+  }
+
+  const roster = cariRoster(username, ss);                   /* 4. ada di Roster? */
   const tab = tabHasil(ss, mapel, username);
   if (sudahMengirim(tab, username, kode)) lempar('SUDAH_MENGIRIM'); /* 4. belum pernah submit? */
 

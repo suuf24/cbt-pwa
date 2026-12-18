@@ -29,6 +29,8 @@ serta menulis ke Sheet — jadi nilai tidak bisa dimanipulasi dari HP.
 
 ```
 index.html          aplikasi siswa (parser, 6 tipe soal, timer, autosave, antrean)
+template.html       halaman pembuat template soal (/template)
+script.html         halaman salin Apps Script (/script)
 manifest.json       metadata PWA
 sw.js               service worker (cache shell, agar bisa dibuka offline)
 icon-192.png
@@ -40,7 +42,7 @@ fonts/
 api/
   proxy.js          proxy serverless (Vercel) untuk mengambil raw Pastebin tanpa CORS
 apps-script/
-  Code.gs           doPost (penilaian), doGet (ping/nama/proxy), setupSpreadsheet
+  Code.gs           doPost (penilaian + [SHEET]), doGet (ping/nama/proxy), setupSpreadsheet
 contoh/
   contoh-soal-ipas.txt       siap tempel ke Pastebin untuk uji coba
   contoh-soal-english.txt    contoh kedua (mapel English)
@@ -63,8 +65,9 @@ Spreadsheet bernama `CBT English`. Nanti tab-nya diisi per kelas: `4.1`, `4.2`,
 
 ### Langkah 2 — Pasang Apps Script
 
-1. Buka Spreadsheet English → menu **Extensions → Apps Script**.
-2. Hapus isi editor, tempel seluruh isi `apps-script/Code.gs`.
+1. Buka Spreadsheet English → menu **Extensions → Apps Script**. (Atau buka
+   `https://nama-project.vercel.app/script` lalu klik **Salin Script**.)
+2. Hapus isi editor, tempel script yang disalin.
 3. Sesuaikan bagian atas file:
    - `DAFTAR_KELAS: ['4.1', '4.2', '4.3', '4.4']` — daftar kelas yang memakai mapel ini.
    - `MODE_TAB: 'kelas'` (default; tab per kelas seperti contoh di atas).
@@ -155,9 +158,16 @@ satu mapel, mapel itu dipilih otomatis. File `vercel.json` mengarahkan path
 ### Halaman pembuat template soal
 
 Buka `https://nama-project.vercel.app/template` untuk membuat template soal
-siap tempel ke Pastebin. Pilih mapel, durasi, opsi acak, dan tipe soal yang
-ingin disertakan, lalu klik **Salin Template**. File `vercel.json` juga
-mengarahkan path `/template` ke `template.html`.
+siap tempel ke Pastebin. Pilih mapel, durasi, opsi acak, tipe soal, dan ID
+Spreadsheet pengumpul (opsional), lalu klik **Salin Template**. File
+`vercel.json` juga mengarahkan path `/template` ke `template.html`.
+
+### Halaman salin Apps Script
+
+Buka `https://nama-project.vercel.app/script` untuk menyalin kode Apps Script
+yang dipakai di Spreadsheet. Halaman ini menampilkan langkah pemasangan dan
+tombol **Salin Script**. File `vercel.json` mengarahkan path `/script` ke
+`script.html`.
 
 ### Langkah 6 — Uji coba
 
@@ -187,6 +197,7 @@ Tag di bagian atas file:
 | `[PGKMODE]` | `parsial` / `semua` — cara menilai soal PGK | parsial |
 | `[TOLERANSI]` | Toleransi keterlambatan submit (detik, override server) | 3600 |
 | `[KODEKUNCI]` | Sandi untuk kunci terenkode `enc:` (opsional) | cbt |
+| `[SHEET]` | ID atau URL Google Spreadsheet pengumpul jawaban (opsional) | Spreadsheet tempat script dipasang |
 
 Enam tipe soal (blok `[SECTION]` berisi `[TYPE]` + petunjuk, blok `[QUESTION]`
 berisi soal + `[ANSWER]` + `[SCORE]`; skor default 1, URAIAN default 10):
@@ -251,6 +262,12 @@ memperbaiki soal sebelum ujian.
 - `MODE_TAB: 'satu'` — semua masuk tab `Hasil`.
 - `ROSTER_ID` — isi ID Spreadsheet Roster terpusat bila tidak mau menyalin
   Roster ke tiap mapel (ambil ID dari URL Sheet).
+- `[SHEET]` — tag di file soal untuk memilih Spreadsheet pengumpul jawaban.
+  Isi dengan ID (bagian di antara `/d/` dan `/edit` pada URL Spreadsheet) atau
+tempel URL lengkap. Jika `[SHEET]` tidak ada, hasil masuk ke Spreadsheet tempat
+script dipasang. Roster dibaca dari `ROSTER_ID`, Spreadsheet `[SHEET]`, lalu
+Spreadsheet tempat script dipasang. Script harus punya akses ke Spreadsheet
+tujuan (gunakan akun yang sama saat membuat deployment).
 - `TOLERANSI_WAKTU_DETIK` — default 3600 (1 jam) supaya jawaban yang menunggu
   antrean offline tetap diterima di hari yang sama. Per ujian bisa dioverride
   dengan tag `[TOLERANSI]`.
@@ -265,6 +282,7 @@ memperbaiki soal sebelum ujian.
 | `FORMAT_SOAL_RUSAK` | Parser menemukan kesalahan format (detail dikirim) |
 | `SUDAH_MENGIRIM` | Username + kode yang sama sudah pernah submit |
 | `WAKTU_TERLAMPAUI` | Submit melewati `[DURASI]` + toleransi |
+| `SHEET_TIDAK_DITEMUKAN` | ID/URL pada `[SHEET]` salah atau tidak bisa diakses script |
 
 ## Troubleshooting
 

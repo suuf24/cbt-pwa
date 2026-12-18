@@ -683,7 +683,7 @@ const PENGATURAN = {
   PROXY_API: "/api/proxy",   /* proxy serverless Vercel (api/proxy.js); bila PWA di GitHub Pages, isi URL penuh: "https://nama-project.vercel.app/api/proxy" */
   GUNAKAN_PROXY_CORS: true,  /* cadangan otomatis jika Pastebin diblokir CORS browser */
   JEDA_ANTREAN_DETIK: 30,    /* seberapa sering antrean kirim ulang dicoba */
-  VERSI_APLIKASI: "1.3.6"
+  VERSI_APLIKASI: "1.3.7"
 };
 
 /* ============================= UTIL DASAR ============================ */
@@ -755,7 +755,7 @@ function parseSoal(teks){
     mapel: '', judul: '', durasi: 60,
     acakSoal: false, acakOpsi: false,
     tampilNilai: true, pgkMode: 'parsial',
-    toleransi: null, kodeKunci: ''
+    toleransi: null, kodeKunci: '', sheet: ''
   };
   const sections = [];
   let bagian = null, soal = null, mode = 'header', labelDipakai = false;
@@ -816,6 +816,7 @@ function parseSoal(teks){
         case 'PGKMODE': header.pgkMode = /^semua/i.test(val) ? 'semua' : 'parsial'; break;
         case 'TOLERANSI': { const t = parseInt(val, 10); if (!isNaN(t) && t >= 0) header.toleransi = t; break; }
         case 'KODEKUNCI': header.kodeKunci = val; break;
+        case 'SHEET': header.sheet = val; break;
         default: break; /* tag tak dikenal diabaikan */
       }
       continue;
@@ -1272,6 +1273,7 @@ const PESAN_GALAT = {
   WAKTU_TERLAMPAUI: 'Jawaban ditolak karena melewati batas waktu. Hubungi gurumu.',
   WAKTU_TIDAK_SAH: 'Waktu mulai tidak sah. Hubungi gurumu.',
   DATA_TIDAK_SAH: 'Data yang dikirim tidak sah.',
+  SHEET_TIDAK_DITEMUKAN: 'Spreadsheet pengumpul tidak bisa dibuka. Hubungi gurumu.',
   GAGAL_SERVER: 'Terjadi kesalahan di server. Coba lagi.'
 };
 

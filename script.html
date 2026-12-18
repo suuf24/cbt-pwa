@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F8F5EE">
+<meta name="color-scheme" content="light">
+<meta name="description" content="Salin kode Google Apps Script CBT SD untuk menilai jawaban dan mengisi Spreadsheet">
+<title>Script Apps Script - CBT SD</title>
+<link rel="icon" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="preload" href="/fonts/andika-latin-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/andika-latin-700.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{
+  font-family:'Andika'; font-style:normal; font-weight:400; font-display:swap;
+  src:url('/fonts/andika-latin-400.woff2') format('woff2');
+}
+@font-face{
+  font-family:'Andika'; font-style:normal; font-weight:700; font-display:swap;
+  src:url('/fonts/andika-latin-700.woff2') format('woff2');
+}
+:root{
+  --kertas:#F8F5EE; --kartu:#FFFFFF; --tinta:#2E2B25; --redup:#6A6255;
+  --spidol:#0E766E; --spidol-tua:#0B5B55; --spidol-tint:#E6F3F0; --spidol-garis:#8FCDC4;
+  --hijau:#166534; --hijau-tua:#14512B; --hijau-tint:#E6F4E9;
+  --jingga:#C26A0D; --jingga-tua:#8A4604; --jingga-tint:#FCEFD9;
+  --garis:#E4DDD0; --garis-kuat:#7D7462;
+  --radius:16px; --radius-sedang:12px;
+  --bayang-kartu:0 1px 2px rgba(46,43,37,.05);
+  --transisi:160ms cubic-bezier(.2,.7,.2,1);
+}
+*{ box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+html{ -webkit-text-size-adjust:100%; color-scheme:light; }
+body{
+  font-family:'Andika', system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  background:var(--kertas); color:var(--tinta);
+  font-size:17px; line-height:1.55; min-height:100dvh;
+  -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+}
+a{ color:var(--spidol-tua); }
+button, a, textarea{ touch-action:manipulation; }
+button:disabled{ cursor:not-allowed; }
+:focus-visible{ outline:3px solid var(--spidol-tua); outline-offset:2px; }
+.lewati-ke-konten{
+  position:fixed; left:12px; top:-64px; z-index:100;
+  background:var(--spidol); color:#fff; padding:10px 14px; border-radius:8px;
+  font-weight:700; text-decoration:none; box-shadow:0 10px 30px rgba(46,43,37,.25);
+  transition:top .15s ease;
+}
+.lewati-ke-konten:focus{ top:calc(12px + env(safe-area-inset-top)); }
+#konten-utama:focus{ outline:none; }
+.topbar{ border-bottom:1px solid var(--garis); background:var(--kertas); position:sticky; top:0; z-index:5; }
+.topbar-isi{ max-width:1120px; margin:0 auto; padding:12px 16px; display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.merek{ display:flex; align-items:center; gap:10px; text-decoration:none; color:var(--tinta); font-weight:700; }
+.merek img{ width:34px; height:34px; border-radius:9px; border:1px solid var(--garis); }
+.merek .redup{ color:var(--redup); font-weight:400; }
+.tautan-kembali{
+  display:inline-flex; align-items:center; justify-content:center; gap:6px; text-decoration:none;
+  font-weight:700; font-size:.92rem; padding:8px 12px; border-radius:10px; min-height:44px;
+  border:1.5px solid var(--garis-kuat); background:var(--kartu);
+  transition:background var(--transisi), border-color var(--transisi);
+}
+.tautan-kembali:hover{ background:#F5F0E6; }
+.kontainer{ max-width:1120px; margin:0 auto; padding:24px 16px calc(40px + env(safe-area-inset-bottom)); }
+.hero{ display:flex; flex-direction:column; align-items:flex-start; gap:10px; margin-bottom:18px; }
+.hero h1{ font-size:clamp(1.9rem, 5vw, 2.5rem); line-height:1.12; letter-spacing:-.02em; }
+.hero p{ color:var(--redup); max-width:65ch; }
+.chip{
+  display:inline-flex; align-items:center; gap:6px; width:max-content;
+  background:var(--spidol-tint); color:var(--spidol-tua); border-radius:8px;
+  padding:4px 10px; font-size:.8rem; font-weight:700; letter-spacing:.03em;
+}
+.tata-letak{ display:grid; grid-template-columns:minmax(0, .86fr) minmax(0, 1.14fr); gap:18px; align-items:start; }
+.kartu{
+  background:var(--kartu); border:1px solid var(--garis); border-radius:var(--radius);
+  padding:22px; box-shadow:var(--bayang-kartu);
+}
+.kartu h2{ font-size:1.25rem; line-height:1.25; letter-spacing:-.01em; }
+.kartu .sub{ color:var(--redup); font-size:.88rem; margin-top:4px; }
+.langkah{ margin-top:14px; padding-left:22px; display:flex; flex-direction:column; gap:8px; font-size:.92rem; }
+.langkah li::marker{ font-weight:700; color:var(--spidol-tua); }
+.catatan{
+  margin-top:16px; padding:12px 14px; border-radius:12px;
+  background:var(--spidol-tint); border:1px solid var(--spidol-garis);
+  font-size:.84rem; line-height:1.45;
+}
+.catatan b{ color:var(--spidol-tua); }
+.catatan code{ font-family:"Cascadia Code", Consolas, monospace; font-weight:700; font-size:.82rem; }
+.tombol{
+  display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  min-height:48px; padding:10px 18px; border:none; border-radius:var(--radius-sedang);
+  font:inherit; font-weight:700; font-size:.98rem; cursor:pointer;
+  transition:transform .1s ease, background var(--transisi), border-color var(--transisi);
+}
+.tombol:active:not(:disabled){ transform:translateY(1px) scale(.99); }
+.tombol.utama{ background:var(--spidol); color:#fff; box-shadow:0 1px 0 rgba(11,91,85,.35); }
+.tombol.utama:hover:not(:disabled){ background:var(--spidol-tua); }
+.tombol.abu{ background:var(--kartu); color:var(--tinta); border:2px solid var(--garis-kuat); }
+.tombol.abu:hover:not(:disabled){ background:#F5F0E6; }
+.tombol:disabled{ opacity:.45; }
+.kepala-script{ display:flex; align-items:flex-start; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:12px; }
+.kode{
+  width:100%; min-height:520px; padding:16px; margin-top:4px;
+  font-family:"Cascadia Code", Consolas, "Courier New", monospace;
+  font-size:.82rem; line-height:1.55; white-space:pre; overflow:auto;
+  color:var(--tinta); background:#FCFAF5; border:1.5px solid var(--garis);
+  border-radius:14px; resize:vertical; cursor:text;
+}
+.kode:focus{ border-color:var(--spidol); box-shadow:0 0 0 3px var(--spidol-tint); }
+.baris-status{ display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-top:10px; }
+.status-teks{ color:var(--redup); font-size:.84rem; }
+.status-teks.galat{ color:var(--jingga-tua); font-weight:700; }
+.toast{
+  position:fixed; left:50%; bottom:calc(20px + env(safe-area-inset-bottom));
+  transform:translate(-50%, 16px); opacity:0; pointer-events:none;
+  background:var(--tinta); color:#fff; padding:10px 16px; border-radius:12px;
+  font-size:.9rem; font-weight:700; box-shadow:0 10px 30px rgba(46,43,37,.25);
+  transition:opacity .18s ease, transform .18s ease; z-index:20; max-width:calc(100vw - 32px);
+}
+.toast.tampil{ opacity:1; transform:translate(-50%, 0); }
+footer{ margin-top:24px; color:var(--redup); font-size:.84rem; text-align:center; }
+footer a{ font-weight:700; }
+@media (max-width: 860px){
+  .tata-letak{ grid-template-columns:1fr; }
+  .kode{ min-height:420px; }
+}
+@media (max-width: 540px){
+  body{ font-size:16px; }
+  .kontainer{ padding:18px 14px 32px; }
+  .kartu{ padding:18px; }
+  .tautan-kembali .teks{ display:none; }
+  .kode{ min-height:360px; font-size:.76rem; }
+}
+</style>
+</head>
+<body>
+<a class="lewati-ke-konten" href="#konten-utama">Lewati ke isi utama</a>
+<header class="topbar">
+  <div class="topbar-isi">
+    <a class="merek" href="/">
+      <img src="/icon-192.png" alt="" width="34" height="34">
+      <span>CBT SD <span class="redup">/ Script</span></span>
+    </a>
+    <a class="tautan-kembali" href="/template" aria-label="Kembali ke template soal">
+      <span aria-hidden="true">&#8592;</span> <span class="teks">Template Soal</span>
+    </a>
+  </div>
+</header>
+
+<main class="kontainer" id="konten-utama" tabindex="-1">
+  <section class="hero">
+    <span class="chip">Alat Guru</span>
+    <h1>Script Apps Script</h1>
+    <p>Salin script ini ke Google Spreadsheet untuk menilai jawaban siswa, menulis hasil ke tab kelas, dan menerima kiriman dari aplikasi CBT SD.</p>
+  </section>
+
+  <div class="tata-letak">
+    <section class="kartu" aria-labelledby="judul-langkah">
+      <h2 id="judul-langkah">Cara Memasang</h2>
+      <p class="sub">Letakkan script di Spreadsheet yang akan menjadi pengumpul. Ikuti langkah ini sekali saja.</p>
+      <ol class="langkah">
+        <li>Buka Google Spreadsheet untuk pengumpul nilai.</li>
+        <li>Pilih menu <b>Extensions</b> &rarr; <b>Apps Script</b>.</li>
+        <li>Hapus isi editor, lalu tempel script dari halaman ini.</li>
+        <li>Sesuaikan <b>DAFTAR_KELAS</b> dan <b>MODE_TAB</b> di bagian atas script.</li>
+        <li>Pilih fungsi <b>setupSpreadsheet</b>, lalu klik <b>Run</b> dan izinkan akses.</li>
+        <li>Isi tab <b>Roster</b> dengan data siswa.</li>
+        <li>Klik <b>Deploy</b> &rarr; <b>New deployment</b> &rarr; <b>Web app</b>. Pilih <b>Execute as: Me</b> dan <b>Who has access: Anyone</b>.</li>
+        <li>Salin URL yang berakhiran <b>/exec</b> ke config mapel di Pastebin.</li>
+      </ol>
+      <div class="catatan">
+        <b>Mau hasil masuk ke Spreadsheet lain?</b><br>
+        Tambahkan tag <code>[SHEET] ID_SPREADSHEET</code> di bagian atas file soal. ID bisa diambil dari URL Spreadsheet. Jika tag ini tidak ada, hasil masuk ke Spreadsheet tempat script dipasang.
+      </div>
+      <p class="sub" style="margin-top:14px">Belum membuat soal? Buka <a href="/template">Template Soal</a>.</p>
+    </section>
+
+    <section class="kartu" aria-labelledby="judul-kode">
+      <div class="kepala-script">
+        <div>
+          <h2 id="judul-kode">Kode Script</h2>
+          <p class="sub">Klik tombol salin, lalu tempel ke editor Apps Script.</p>
+        </div>
+        <button id="btn-salin-script" class="tombol utama" type="button" disabled>Salin Script</button>
+      </div>
+      <textarea id="kode-script" class="kode" readonly spellcheck="false" aria-label="Kode Google Apps Script CBT SD"></textarea>
+      <div class="baris-status">
+        <span id="status-script" class="status-teks" role="status" aria-live="polite">Memuat script…</span>
+      </div>
+    </section>
+  </div>
+
+  <footer>Script ini melengkapi <a href="/template">Template Soal</a> dan <a href="/">aplikasi ujian CBT SD</a>.</footer>
+</main>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+'use strict';
+const el = (id) => document.getElementById(id);
+let kodeScript = '';
+let toastTimer = null;
+
+function toast(pesan) {
+  const t = el('toast');
+  t.textContent = pesan;
+  t.classList.add('tampil');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('tampil'), 1800);
+}
+
+async function muatScript() {
+  const status = el('status-script');
+  const area = el('kode-script');
+  const btn = el('btn-salin-script');
+  try {
+    const res = await fetch('/apps-script/Code.gs', { cache: 'no-store' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    kodeScript = await res.text();
+    if (!kodeScript.trim()) throw new Error('Kosong');
+    area.value = kodeScript;
+    const baris = kodeScript.split(/\r\n|\r|\n/).length;
+    status.textContent = 'Script siap disalin (' + baris + ' baris).';
+    status.classList.remove('galat');
+    btn.disabled = false;
+  } catch (e) {
+    status.textContent = 'Script belum bisa dimuat. Periksa koneksi internet, lalu muat ulang halaman.';
+    status.classList.add('galat');
+    btn.disabled = true;
+  }
+}
+
+async function salinScript() {
+  if (!kodeScript) return;
+  const area = el('kode-script');
+  const btn = el('btn-salin-script');
+  let ok = false;
+  try {
+    await navigator.clipboard.writeText(kodeScript);
+    ok = true;
+  } catch (e) {
+    area.focus();
+    area.select();
+    try { ok = document.execCommand('copy'); } catch (err) { ok = false; }
+  }
+  if (ok) {
+    const label = btn.textContent;
+    btn.textContent = 'Tersalin!';
+    setTimeout(() => { btn.textContent = label; }, 1600);
+    toast('Script disalin. Tempel ke editor Apps Script.');
+  } else {
+    toast('Gagal menyalin otomatis. Pilih teks lalu salin manual.');
+  }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  el('btn-salin-script').addEventListener('click', salinScript);
+  muatScript();
+});
+</script>
+</body>
+</html>
