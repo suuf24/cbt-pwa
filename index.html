@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#FBF7EF">
+<meta name="theme-color" content="#F8F5EE">
+<meta name="color-scheme" content="light">
 <meta name="description" content="Aplikasi ujian berbasis komputer (CBT) untuk siswa SD/MI">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -29,7 +30,7 @@
   /* palet "Buku Tulis" versi lebih bersih - semua pasangan teks WCAG AA */
   --kertas:#F8F5EE; --kartu:#FFFFFF; --tinta:#2E2B25; --redup:#6A6255;
   --spidol:#0E766E; --spidol-tua:#0B5B55; --spidol-tint:#E6F3F0; --spidol-garis:#8FCDC4;
-  --hijau:#166534; --hijau-tint:#E6F4E9;
+  --hijau:#166534; --hijau-tua:#14512B; --hijau-tint:#E6F4E9;
   --jingga:#C26A0D; --jingga-tua:#8A4604; --jingga-tint:#FCEFD9;
   --merah:#A32218; --merah-tint:#FBEAE7;
   --garis:#E4DDD0;        /* garis cetak: pemisah struktur non-interaktif */
@@ -41,7 +42,7 @@
   --transisi:160ms cubic-bezier(.2,.7,.2,1);
 }
 *{ box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
-html{ -webkit-text-size-adjust:100%; }
+html{ -webkit-text-size-adjust:100%; color-scheme:light; }
 body{
   font-family:'Andika', system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   background:var(--kertas); color:var(--tinta);
@@ -51,6 +52,18 @@ body{
 /* kursornya satu lapis dasar (R-39): yang bisa ditekan tampil sebagai bisa ditekan */
 button:not(:disabled), select, label, a, summary{ cursor:pointer; }
 button:disabled{ cursor:not-allowed; }
+button, a, input, select, textarea, label{ touch-action:manipulation; }
+.lewati-ke-konten{
+  position:fixed; left:12px; top:-64px; z-index:200;
+  background:var(--spidol); color:#fff; padding:10px 14px; border-radius:8px;
+  font-weight:700; text-decoration:none; box-shadow:var(--bayang-melayang);
+  transition:top .15s ease;
+}
+.lewati-ke-konten:focus{ top:calc(12px + env(safe-area-inset-top)); }
+.sr-only{
+  position:absolute; width:1px; height:1px; padding:0; margin:-1px;
+  overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0;
+}
 
 .kontainer{ max-width:1120px; margin:0 auto; padding:16px 16px calc(24px + env(safe-area-inset-bottom)); }
 .layar{ display:none; }
@@ -60,7 +73,9 @@ button:disabled{ cursor:not-allowed; }
 
 /* indikator fokus keyboard yang jelas di semua tema (R-32) */
 :focus-visible{ outline:3px solid var(--spidol-tua); outline-offset:2px; }
-.input:focus-visible{ outline:none; } /* input memakai indikator kustom di bawah */
+.input:focus-visible{ outline:3px solid var(--spidol-tua); outline-offset:2px; }
+.layar [tabindex="-1"]:focus, #konten-utama:focus{ outline:none; }
+body.modal-terbuka{ overflow:hidden; }
 
 /* ---------- komponen dasar ---------- */
 .kartu{ background:var(--kartu); border:1px solid var(--garis); border-radius:var(--radius); padding:22px; margin-top:16px; box-shadow:var(--bayang-kartu); }
@@ -70,6 +85,9 @@ button:disabled{ cursor:not-allowed; }
 h1{ font-size:clamp(1.9rem, 5vw, 2.2rem); line-height:1.15; letter-spacing:-.01em; }
 h2{ font-size:clamp(1.35rem, 3.6vw, 1.55rem); line-height:1.25; margin-top:16px; letter-spacing:-.01em; }
 h3{ font-size:1.08rem; }
+.judul-layar{ font-size:clamp(1.35rem, 3.6vw, 1.55rem); line-height:1.25; margin-top:16px; letter-spacing:-.01em; }
+.teks-hijau{ color:var(--hijau-tua); }
+.teks-jingga{ color:var(--jingga-tua); }
 p.redup, .redup{ color:var(--redup); }
 .kecil{ font-size:.85rem; }
 .tebal{ font-weight:700; }
@@ -167,8 +185,9 @@ select.input{ appearance:none; background-image:url("data:image/svg+xml;charset=
 .link-kembali{
   display:inline-flex; align-items:center; gap:4px; background:none; border:none;
   color:var(--spidol-tua); font:inherit; font-weight:700; font-size:.92rem; cursor:pointer;
-  padding:10px 8px 10px 0; min-height:44px; border-radius:6px;
+  padding:10px 8px 10px 0; min-height:44px; border-radius:8px;
 }
+.link-kembali:hover{ background:var(--spidol-tint); }
 .in-kode{ letter-spacing:2px; font-weight:700; font-size:1.3rem; text-align:center; }
 .info-ujian .judul{ font-weight:700; font-size:1.1rem; }
 .info-ujian .meta{ display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
@@ -244,7 +263,7 @@ select.input{ appearance:none; background-image:url("data:image/svg+xml;charset=
 .seg-btn{
   min-height:48px; border:2px solid var(--garis-kuat); border-radius:10px;
   background:var(--kartu); font:inherit; font-weight:700; font-size:.98rem;
-  transition:all .12s ease;
+  transition:background var(--transisi), border-color var(--transisi), color var(--transisi), transform .1s ease;
 }
 .seg-btn:hover{ background:#FDFBF6; }
 .seg-btn.benar.dipilih{ background:var(--hijau-tint); border-color:var(--hijau); color:var(--hijau); }
@@ -280,7 +299,8 @@ select.input{ appearance:none; background-image:url("data:image/svg+xml;charset=
   margin:0; padding:8px 0 calc(8px + env(safe-area-inset-bottom));
   display:grid; grid-template-columns:1fr 1.25fr 1fr; gap:8px;
 }
-.bottombar .tombol{ min-height:48px; padding:6px 8px; font-size:.9rem; border-radius:10px; }
+.bottombar .tombol{ min-height:48px; padding:6px 8px; font-size:.9rem; border-radius:10px; white-space:nowrap; }
+@media (max-width:360px){ .bottombar{ gap:6px; } .bottombar .tombol{ font-size:.82rem; padding:6px 4px; } }
 .btn-nomor{ background:var(--kartu); border:2px solid var(--garis-kuat); color:var(--tinta); font-weight:700; flex-direction:column; gap:0; line-height:1.15; }
 .btn-nomor .angka{ color:var(--spidol-tua); font-size:1rem; }
 
@@ -293,8 +313,11 @@ select.input{ appearance:none; background-image:url("data:image/svg+xml;charset=
 .modal-kartu{
   background:var(--kartu); border-radius:var(--radius); box-shadow:var(--bayang-melayang);
   padding:20px; width:100%; max-width:430px; max-height:86dvh; overflow:auto;
-  animation:muncul .18s ease;
+  overscroll-behavior:contain; animation:muncul .18s ease;
 }
+#modal-isi h2{ font-size:1.15rem; line-height:1.3; margin-top:0; }
+#modal-isi h2:not(:first-child){ margin-top:12px; }
+.modal-aksi{ display:flex; flex-direction:column; gap:8px; margin-top:14px; }
 .nav-grid{ display:grid; grid-template-columns:repeat(6, 1fr); gap:8px; margin-top:12px; }
 .nav-btn{
   aspect-ratio:1; border-radius:var(--radius-kecil); border:2px solid var(--garis-kuat); background:var(--kartu);
@@ -315,7 +338,7 @@ select.input{ appearance:none; background-image:url("data:image/svg+xml;charset=
   background:#2C2923; color:#fff; padding:12px 20px; border-radius:var(--radius-sedang);
   font-size:.95rem; font-weight:700; max-width:88vw; text-align:center;
   box-shadow:var(--bayang-melayang);
-  opacity:0; pointer-events:none; transition:all .25s ease; z-index:80;
+  opacity:0; pointer-events:none; transition:opacity .25s ease, transform .25s ease; z-index:80;
 }
 .toast.tampil{ opacity:1; transform:translate(-50%, 0); }
 .toast.hijau{ background:var(--hijau); }
@@ -349,16 +372,16 @@ select.input{ appearance:none; background-image:url("data:image/svg+xml;charset=
   width:min(86vw, 330px); border-radius:20px 0 0 20px; border:1px solid var(--garis); border-right:none;
   background:var(--kartu); box-shadow:var(--bayang-melayang);
   padding:20px 16px calc(20px + env(safe-area-inset-bottom));
-  overflow-y:auto; display:flex; flex-direction:column; gap:14px;
+  overflow-y:auto; overscroll-behavior:contain; display:flex; flex-direction:column; gap:14px;
   transform:translateX(105%); visibility:hidden; pointer-events:none;
   transition:transform .24s cubic-bezier(.2,.7,.2,1), visibility .24s;
 }
 #layar-ujian.sidebar-terbuka .sidebar-nomor{ transform:none; visibility:visible; pointer-events:auto; }
 .sidebar-kepala{ display:flex; align-items:flex-start; justify-content:space-between; gap:10px; }
-.sidebar-judul{ font-size:1rem; line-height:1.3; }
+.sidebar-judul{ font-size:1rem; line-height:1.3; margin-top:0; }
 .sidebar-meta{ font-size:.82rem; color:var(--redup); margin-top:3px; }
 .tombol-ikon{
-  width:40px; height:40px; flex:0 0 auto; border-radius:12px; border:1.5px solid var(--garis);
+  width:44px; height:44px; flex:0 0 auto; border-radius:12px; border:1.5px solid var(--garis);
   background:var(--kertas); color:var(--tinta); font:inherit; font-size:1.1rem; line-height:1;
   display:inline-flex; align-items:center; justify-content:center; cursor:pointer;
   transition:background var(--transisi), border-color var(--transisi);
@@ -375,19 +398,20 @@ select.input{ appearance:none; background-image:url("data:image/svg+xml;charset=
 </style>
 </head>
 <body>
-<main class="kontainer">
+<a class="lewati-ke-konten" href="#konten-utama">Lewati ke isi utama</a>
+<main class="kontainer" id="konten-utama" tabindex="-1">
 
   <!-- ============ LAYAR LOGIN ============ -->
   <section id="layar-login" class="layar aktif">
     <div class="pusat">
-      <img class="logo" src="./icon-192.png" alt="Logo CBT SD">
+      <img class="logo" src="./icon-192.png" alt="Logo CBT SD" width="84" height="84">
       <h1 class="tengah">CBT SD</h1>
       <p class="redup tengah">Aplikasi Ujian Siswa SD/MI</p>
       <div class="kartu">
         <label for="in-user" class="tebal">Nomor pesertamu</label>
-        <input id="in-user" class="input input-user mt-kecil" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="4 3 1 5" aria-describedby="hint-user">
-        <div id="arti-user" class="arti-user" hidden></div>
-        <div id="galat-user" class="pesan-galat"></div>
+        <input id="in-user" name="nomor-peserta" class="input input-user mt-kecil" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="4 3 1 5" aria-describedby="hint-user galat-user">
+        <div id="arti-user" class="arti-user" aria-live="polite" hidden></div>
+        <div id="galat-user" class="pesan-galat" role="alert"></div>
         <button id="btn-masuk" class="tombol utama penuh mt">Masuk</button>
         <p class="hint tengah" id="hint-user">4 angka: kelas + rombel + absen.<br>Contoh: 4315 = kelas 4, rombel 3, absen 15.</p>
       </div>
@@ -399,21 +423,21 @@ select.input{ appearance:none; background-image:url("data:image/svg+xml;charset=
   <section id="layar-mapel" class="layar">
     <div class="sapa">
       <div>
-        <h2 class="mt-kecil">Halo, <span id="sapa-user" class="tebal">0000</span>!</h2>
+        <h1 class="judul-layar mt-kecil">Halo, <span id="sapa-user" class="tebal">0000</span>!</h1>
         <p class="redup kecil">Pilih mata pelajaran dulu, ya.</p>
       </div>
       <button id="btn-ganti-user" class="tombol abu teks-kecil">Ganti pengguna</button>
     </div>
 
-    <div id="banner-sesi"></div>
+    <div id="banner-sesi" aria-live="polite"></div>
     <div id="kartu-kode-cepat" class="kartu mt">
       <label for="in-kode-cepat" class="tebal">Load Kode Ujian</label>
       <p class="hint mt-kecil">Punya kode dari gurumu? Masukkan di sini untuk langsung membuka soal.</p>
-      <input id="in-kode-cepat" class="input in-kode mt-kecil" maxlength="20" autocomplete="off" spellcheck="false" placeholder="Contoh: bTnybJ89">
-      <div id="galat-kode-cepat" class="pesan-galat"></div>
+      <input id="in-kode-cepat" name="kode-cepat" class="input in-kode mt-kecil" maxlength="20" autocomplete="off" spellcheck="false" placeholder="Contoh: bTnybJ89" aria-describedby="galat-kode-cepat">
+      <div id="galat-kode-cepat" class="pesan-galat" role="alert"></div>
       <button id="btn-kode-cepat" class="tombol utama penuh mt">Load Kode</button>
     </div>
-    <div id="status-mapel"></div>
+    <div id="status-mapel" aria-live="polite"></div>
     <div id="daftar-mapel"></div>
   </section>
 
@@ -422,21 +446,22 @@ select.input{ appearance:none; background-image:url("data:image/svg+xml;charset=
     <div class="topbar-halus">
       <button id="btn-kembali-mapel" class="link-kembali">&#8592; Ganti mapel</button>
     </div>
-    <h2>Mata Pelajaran: <span id="chip-mapel-kode" class="chip">-</span></h2>
+    <h1 class="judul-layar">Mata Pelajaran: <span id="chip-mapel-kode" class="chip">-</span></h1>
     <p class="redup kecil mt-kecil" id="sapa-nama"></p>
 
     <div class="kartu">
       <label for="in-kode" class="tebal">Kode ujian dari gurumu</label>
-      <input id="in-kode" class="input in-kode mt-kecil" maxlength="20" autocomplete="off" spellcheck="false" placeholder="Contoh: esRqNA5A">
-      <div id="galat-kode" class="pesan-galat"></div>
+      <input id="in-kode" name="kode-ujian" class="input in-kode mt-kecil" maxlength="20" autocomplete="off" spellcheck="false" placeholder="Contoh: esRqNA5A" aria-describedby="galat-kode">
+      <div id="galat-kode" class="pesan-galat" role="alert"></div>
       <button id="btn-periksa" class="tombol utama penuh mt">Periksa Kode</button>
     </div>
 
-    <div id="hasil-kode"></div>
+    <div id="hasil-kode" aria-live="polite"></div>
   </section>
 
   <!-- ============ LAYAR UJIAN ============ -->
-  <section id="layar-ujian" class="layar">
+  <section id="layar-ujian" class="layar" aria-label="Layar ujian">
+    <h1 class="sr-only">Mengerjakan ujian</h1>
     <div class="ujian-layout">
       <div class="ujian-utama">
         <div class="topbar">
@@ -450,7 +475,7 @@ select.input{ appearance:none; background-image:url("data:image/svg+xml;charset=
               <div class="chip-waktu" id="waktu">--:--</div>
             </div>
           </div>
-          <span id="indikator-simpan" class="indikator-simpan">Tersimpan otomatis &#10003;</span>
+          <span id="indikator-simpan" class="indikator-simpan" role="status" aria-live="polite">Tersimpan otomatis &#10003;</span>
           <div class="garis-progres" role="progressbar" aria-label="Progres terjawab" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
             <div class="isi-progres" id="isi-progres"></div>
           </div>
@@ -472,15 +497,15 @@ select.input{ appearance:none; background-image:url("data:image/svg+xml;charset=
 
         <div class="bottombar">
           <button id="btn-sebelum" class="tombol abu">&#8592; Sebelum</button>
-          <button id="btn-nomor" class="tombol btn-nomor" aria-controls="sidebar-nomor" aria-expanded="false"><span class="angka" id="nomor-progress">0/0</span><span>Daftar Soal</span></button>
+          <button id="btn-nomor" class="tombol btn-nomor" type="button" aria-controls="sidebar-nomor" aria-expanded="false"><span class="angka" id="nomor-progress">0/0</span><span>Daftar Soal</span></button>
           <button id="btn-berikut" class="tombol utama">Berikut &#8594;</button>
         </div>
       </div>
 
-      <aside id="sidebar-nomor" class="sidebar-nomor" aria-label="Daftar nomor soal">
+      <aside id="sidebar-nomor" class="sidebar-nomor" aria-label="Daftar nomor soal" aria-hidden="true">
         <div class="sidebar-kepala">
           <div>
-            <h3 class="sidebar-judul">Daftar Soal</h3>
+            <h2 class="sidebar-judul">Daftar Soal</h2>
             <p class="sidebar-meta" id="sidebar-meta">0 dari 0 terjawab</p>
           </div>
           <button type="button" id="btn-tutup-sidebar" class="tombol-ikon" aria-label="Sembunyikan daftar soal" title="Sembunyikan">&#10005;</button>
@@ -494,14 +519,14 @@ select.input{ appearance:none; background-image:url("data:image/svg+xml;charset=
         <button type="button" id="btn-kumpul-sidebar" class="tombol hijau penuh">Kumpulkan Jawaban</button>
       </aside>
     </div>
-    <div id="sidebar-backdrop" class="sidebar-backdrop"></div>
+    <div id="sidebar-backdrop" class="sidebar-backdrop" aria-hidden="true"></div>
   </section>
 
   <!-- ============ LAYAR KONFIRMASI ============ -->
   <section id="layar-konfirmasi" class="layar">
     <button id="btn-kembali-ujian" class="link-kembali">&#8592; Kembali ke soal</button>
-    <h2>Ringkasan Jawaban</h2>
-    <div id="banner-waktu"></div>
+    <h1 class="judul-layar">Ringkasan Jawaban</h1>
+    <div id="banner-waktu" aria-live="polite"></div>
     <div class="kartu">
       <div class="stat-grid">
         <div class="stat hijau"><div class="angka" id="stat-terjawab">0</div><div class="label">Terjawab</div></div>
@@ -519,7 +544,7 @@ select.input{ appearance:none; background-image:url("data:image/svg+xml;charset=
   <section id="layar-selesai" class="layar">
     <div class="kartu tengah" id="selesai-kartu">
       <div id="selesai-ikon"></div>
-      <h2 id="selesai-judul">-</h2>
+      <h1 id="selesai-judul" class="judul-layar">-</h1>
       <p class="redup" id="selesai-detail">-</p>
     </div>
     <div id="selesai-nilai"></div>
@@ -658,7 +683,7 @@ const PENGATURAN = {
   PROXY_API: "/api/proxy",   /* proxy serverless Vercel (api/proxy.js); bila PWA di GitHub Pages, isi URL penuh: "https://nama-project.vercel.app/api/proxy" */
   GUNAKAN_PROXY_CORS: true,  /* cadangan otomatis jika Pastebin diblokir CORS browser */
   JEDA_ANTREAN_DETIK: 30,    /* seberapa sering antrean kirim ulang dicoba */
-  VERSI_APLIKASI: "1.3.4"
+  VERSI_APLIKASI: "1.3.5"
 };
 
 /* ============================= UTIL DASAR ============================ */
@@ -1152,9 +1177,18 @@ function esc(s){
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   }[c]));
 }
+function fokusKe(el){
+  if (!el) return;
+  if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '-1');
+  try { el.focus({ preventScroll: true }); } catch (e){ el.focus(); }
+}
 function tampilLayar(nama){
   document.querySelectorAll('.layar').forEach((el) => el.classList.toggle('aktif', el.id === 'layar-' + nama));
   window.scrollTo(0, 0);
+  const aktif = $('layar-' + nama);
+  if (!aktif) return;
+  const target = nama === 'ujian' ? $('teks-soal') : aktif.querySelector('h1, h2');
+  if (target) fokusKe(target);
 }
 let toastTimer = null;
 function toast(pesan, jenis){
@@ -1164,21 +1198,38 @@ function toast(pesan, jenis){
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => { t.className = 'toast'; }, 2800);
 }
+function elemenFokusable(root){
+  return Array.from(root.querySelectorAll('button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'))
+    .filter((el) => el.offsetParent !== null);
+}
 function bukaModal(html){
   elemenFokusTerakhir = document.activeElement;
   $('modal-isi').innerHTML = html;
   $('modal').classList.add('tampil');
+  document.body.classList.add('modal-terbuka');
   const target = $('modal-isi').querySelector('button, [href], input, select, textarea') || $('modal-isi');
   if (target.focus) target.focus();
 }
 function tutupModal(){
   $('modal').classList.remove('tampil');
   $('modal-isi').innerHTML = '';
+  document.body.classList.remove('modal-terbuka');
   if (elemenFokusTerakhir && elemenFokusTerakhir.focus) elemenFokusTerakhir.focus();
   elemenFokusTerakhir = null;
 }
 let elemenFokusTerakhir = null;
 document.addEventListener('keydown', (e) => {
+  if (e.key === 'Tab' && $('modal').classList.contains('tampil')){
+    const f = elemenFokusable($('modal-isi'));
+    if (!f.length) return;
+    const pertama = f[0], terakhir = f[f.length - 1];
+    if (e.shiftKey && (document.activeElement === pertama || !$('modal-isi').contains(document.activeElement))){
+      e.preventDefault(); terakhir.focus();
+    } else if (!e.shiftKey && (document.activeElement === terakhir || !$('modal-isi').contains(document.activeElement))){
+      e.preventDefault(); pertama.focus();
+    }
+    return;
+  }
   if (e.key !== 'Escape') return;
   if ($('modal').classList.contains('tampil')) tutupModal();
   else if (sidebarTerbuka()) aturSidebar(false, true);
@@ -1187,7 +1238,7 @@ function setTombolProses(btn, proses, teksProses){
   if (proses){
     if (!btn.dataset.teks) btn.dataset.teks = btn.innerHTML;
     btn.disabled = true;
-    btn.innerHTML = '<span class="spinner"></span>' + (teksProses || 'Memproses...');
+    btn.innerHTML = '<span class="spinner"></span>' + (teksProses || 'Memproses…');
   } else {
     btn.disabled = false;
     if (btn.dataset.teks) btn.innerHTML = btn.dataset.teks;
@@ -1285,6 +1336,10 @@ function kodeDariTautan(){
   kode = kode.trim();
   return /^[A-Za-z0-9_-]{4,}$/.test(kode) ? kode : '';
 }
+function bersihkanTautanKode(){
+  if (location.pathname.indexOf('/code=') === -1) return;
+  try { history.replaceState(null, '', '/'); } catch (e){ /* abaikan */ }
+}
 
 let simpanTimer = null;
 let indikatorTimer = null;
@@ -1366,6 +1421,7 @@ function masuk(){
   if (!/^\d{4}$/.test(v)){
     g.textContent = 'Isi 4 angka, contoh: 4315.';
     g.classList.add('tampil');
+    $('in-user').focus();
     return;
   }
   g.classList.remove('tampil');
@@ -1387,9 +1443,9 @@ async function muatConfig(paksa){
   const daftarEl = $('daftar-mapel');
   if (app.kodeTautan) $('in-kode-cepat').value = app.kodeTautan;
   if (!PENGATURAN.CONFIG_URL){
-    status.innerHTML = '<div class="kartu jingga-muda"><b>Aplikasi belum dikonfigurasi.</b>' +
-      '<p class="kecil mt-kecil">Isi <code>CONFIG_URL</code> di file index.html dengan URL Pastebin raw berisi daftar mapel (lihat README, Langkah 3). ' +
-      'Untuk sementara kamu bisa mencoba contoh ujian tanpa internet.</p>' +
+    status.innerHTML = '<div class="kartu jingga-muda"><b>Aplikasi belum siap dipakai.</b>' +
+      '<p class="kecil mt-kecil">Daftar mapel belum tersedia. Minta gurumu memeriksa pengaturan aplikasi. ' +
+      'Sementara itu, kamu bisa mencoba contoh ujian tanpa internet.</p>' +
       '<button id="btn-demo" class="tombol utama penuh mt">Coba Contoh Ujian (Demo)</button></div>';
     daftarEl.innerHTML = '';
     app.daftarMapel = [];
@@ -1404,13 +1460,14 @@ async function muatConfig(paksa){
   if (cache && cache.mapel && cache.mapel.length && !paksa){
     renderMapel(cache.mapel);
   } else {
-    status.innerHTML = '<div class="kartu tengah"><span class="spinner gelap"></span> <span>Mengambil daftar mapel...</span></div>';
+    status.innerHTML = '<div class="kartu tengah"><span class="spinner gelap"></span> <span>Mengambil daftar mapel…</span></div>';
     daftarEl.innerHTML = '';
   }
   try {
     const teks = await ambilTeks(PENGATURAN.CONFIG_URL);
     const cfg = JSON.parse(teks);
     if (!cfg || !Array.isArray(cfg.mapel) || !cfg.mapel.length) throw new Error('config tanpa daftar mapel');
+    if (!cfg.mapel.every((m) => m && typeof m.nama === 'string' && m.nama.trim())) throw new Error('config mapel tidak lengkap');
     localStorage.setItem('cbt_config', teks);
     renderMapel(cfg.mapel);
   } catch (e){
@@ -1418,8 +1475,8 @@ async function muatConfig(paksa){
       toast('Gagal mengambil config terbaru. Memakai simpanan offline.', 'jingga');
       renderMapel(cache.mapel);
     } else {
-      status.innerHTML = '<div class="kartu merah-muda"><b>Daftar mapel tidak bisa diambil.</b>' +
-        '<p class="kecil mt-kecil">' + esc(String(e && e.message || e)) + '</p>' +
+      status.innerHTML = '<div class="kartu merah-muda"><b>Daftar mapel belum bisa diambil.</b>' +
+        '<p class="kecil mt-kecil">Periksa koneksi internet, lalu tekan Coba Lagi. Kalau masih gagal, hubungi gurumu.</p>' +
         '<button id="btn-coba-config" class="tombol utama penuh mt">Coba Lagi</button>' +
         '<button id="btn-demo2" class="tombol abu penuh mt-kecil">Coba Contoh Ujian (Demo)</button></div>';
       const r = $('btn-coba-config');
@@ -1481,11 +1538,12 @@ async function muatKodeCepat(){
   if (!/^[A-Za-z0-9_-]{4,}$/.test(kode)){
     g.textContent = 'Kode ujian minimal 4 huruf/angka tanpa spasi. Contoh: bTnybJ89';
     g.classList.add('tampil');
+    input.focus();
     return;
   }
   app.kodeTautanDiproses = true;
   const btn = $('btn-kode-cepat');
-  setTombolProses(btn, true, 'Mengambil soal...');
+  setTombolProses(btn, true, 'Mengambil soal…');
   try {
     const mapelBerUrl = (app.daftarMapel || []).find((m) => m && m.url);
     const proxyApps = mapelBerUrl ? mapelBerUrl.url + '?action=soal&kode=' + encodeURIComponent(kode) : null;
@@ -1578,6 +1636,7 @@ async function periksaKode(){
   if (!/^[A-Za-z0-9_-]{4,}$/.test(kode)){
     g.textContent = 'Kode ujian minimal 4 huruf/angka tanpa spasi. Contoh: esRqNA5A';
     g.classList.add('tampil');
+    $('in-kode').focus();
     return;
   }
   const selesaiData = localStorage.getItem(kunciSelesai(app.user, kode));
@@ -1594,7 +1653,7 @@ async function periksaKode(){
     } catch (e){ /* lanjut */ }
   }
   const btn = $('btn-periksa');
-  setTombolProses(btn, true, 'Mengambil soal...');
+  setTombolProses(btn, true, 'Mengambil soal…');
   try {
     let teks;
     if (app.teksKodeSiap && app.teksKodeSiap.kode === kode){
@@ -1617,7 +1676,7 @@ async function periksaKode(){
     const sesiLama = localStorage.getItem(kunciSesi(app.user, kode));
     if (sesiLama){
       bukaModal(
-        '<h3>Ada pengerjaan berjalan</h3>' +
+        '<h2>Ada pengerjaan berjalan</h2>' +
         '<p class="mt-kecil">Kamu punya pengerjaan ujian ini yang belum dikumpulkan. Mau lanjut dari posisi terakhir?</p>' +
         '<button id="btn-lanjut-sesi" class="tombol utama penuh mt">Ya, Lanjutkan</button>' +
         '<button id="btn-ulang-sesi" class="tombol abu penuh mt-kecil">Mulai Ulang dari Awal</button>'
@@ -1632,8 +1691,8 @@ async function periksaKode(){
     }
     renderInfoKode(hasil, kode);
   } catch (e){
-    $('hasil-kode').innerHTML = '<div class="kartu merah-muda"><b>Soal tidak bisa diambil.</b>' +
-      '<p class="kecil mt-kecil">Periksa kode ujian dan koneksi internet, lalu coba lagi.<br>Detail: ' + esc(String(e && e.message || e)) + '</p></div>';
+    $('hasil-kode').innerHTML = '<div class="kartu merah-muda"><b>Soal belum bisa diambil.</b>' +
+      '<p class="kecil mt-kecil">Periksa lagi kode ujian dan koneksi internet, lalu tekan Periksa Kode. Kalau masih gagal, hubungi gurumu.</p></div>';
   } finally {
     setTombolProses(btn, false);
   }
@@ -1660,7 +1719,7 @@ function renderInfoKode(hasil, kode){
     '</div>' +
     '<button id="btn-mulai-ujian" class="tombol utama penuh mt">Mulai Ujian</button>' +
     '<p class="hint">Jawaban tersimpan otomatis di HP. Kalau keluar aplikasi, kamu bisa lanjut lagi.</p>' +
-    (!app.url && !app.demo ? '<p class="hint" style="color:var(--jingga-tua)"><b>Catatan:</b> URL mapel belum diatur. Kode bisa dimuat, tetapi jawaban belum bisa dikirim sampai CONFIG_URL diisi.</p>' : '') +
+    (!app.url && !app.demo ? '<p class="hint teks-jingga"><b>Catatan:</b> jawaban belum bisa dikirim karena alamat mapel belum diatur. Minta gurumu mengisi pengaturan aplikasi.</p>' : '') +
     '</div>';
   $('btn-mulai-ujian').onclick = () => {
     app.kode = kode;
@@ -1682,10 +1741,10 @@ function mulaiUjian(hasil){
   app.waktuHabis = false;
   simpanSesi();
   setHeaderUjian();
-  tampilLayar('ujian');
   renderSidebar();
   aturSidebar(false, false);
   renderSoal();
+  tampilLayar('ujian');
   mulaiTimer();
 }
 function lanjutSesi(data){
@@ -1700,10 +1759,10 @@ function lanjutSesi(data){
   app.ragu = data.ragu || {};
   app.waktuHabis = false;
   setHeaderUjian();
-  tampilLayar('ujian');
   renderSidebar();
   aturSidebar(false, false);
   renderSoal();
+  tampilLayar('ujian');
   mulaiTimer();
 }
 
@@ -1732,7 +1791,7 @@ function renderSoal(){
     ? SVG.bendera + ' Ditandai ragu-ragu, klik untuk hapus'
     : SVG.bendera + ' Tandai ragu-ragu soal ini';
   $('btn-berikut').innerHTML = app.index === d.length - 1
-    ? 'Lihat Ringkasan &#8594;'
+    ? 'Ringkasan'
     : 'Berikut &#8594;';
   $('btn-sebelum').disabled = app.index === 0;
   renderJawaban(it);
@@ -1768,10 +1827,10 @@ function renderJawaban(it){
   if (it.tipe === 'PG' || it.tipe === 'PGK'){
     const jenis = it.tipe === 'PG' ? 'radio' : 'checkbox';
     html = (it.tipe === 'PGK' ? '<p class="hint">Bisa pilih lebih dari satu jawaban.</p>' : '') +
-      '<div class="opsi-list">' +
+      '<div class="opsi-list" role="group" aria-label="' + (it.tipe === 'PGK' ? 'Pilih satu atau lebih jawaban' : 'Pilih satu jawaban') + '">' +
       it.opsi.map((o) =>
         '<label class="opsi-item"><input type="' + jenis + '" name="q' + it.g + '" value="' + esc(o.asli || o.huruf) + '">' +
-        '<span class="huruf">' + esc(o.huruf) + '</span><span>' + esc(o.teks) + '</span></label>'
+        '<span class="huruf" aria-hidden="true">' + esc(o.huruf) + '</span><span>' + esc(o.teks) + '</span></label>'
       ).join('') + '</div>';
     area.innerHTML = html;
     const inputArr = Array.from(area.querySelectorAll('input'));
@@ -1808,8 +1867,8 @@ function renderJawaban(it){
           return '<div class="bs-pernyataan">' +
             '<div class="bs-teks"><span class="bs-huruf">' + esc(o.huruf) + '.</span><span>' + esc(o.teks) + '</span></div>' +
             '<div class="seg-dua">' +
-            '<button type="button" class="seg-btn benar' + (val === 'B' ? ' dipilih' : '') + '" data-h="' + esc(o.huruf) + '" data-v="B">BENAR</button>' +
-            '<button type="button" class="seg-btn salah' + (val === 'S' ? ' dipilih' : '') + '" data-h="' + esc(o.huruf) + '" data-v="S">SALAH</button>' +
+            '<button type="button" class="seg-btn benar' + (val === 'B' ? ' dipilih' : '') + '" data-h="' + esc(o.huruf) + '" data-v="B" aria-pressed="' + (val === 'B' ? 'true' : 'false') + '" aria-label="BENAR untuk pernyataan ' + esc(o.huruf) + '">BENAR</button>' +
+            '<button type="button" class="seg-btn salah' + (val === 'S' ? ' dipilih' : '') + '" data-h="' + esc(o.huruf) + '" data-v="S" aria-pressed="' + (val === 'S' ? 'true' : 'false') + '" aria-label="SALAH untuk pernyataan ' + esc(o.huruf) + '">SALAH</button>' +
             '</div></div>';
         }).join('');
       area.innerHTML = html;
@@ -1821,14 +1880,18 @@ function renderJawaban(it){
           if (obj[h] === v) delete obj[h]; else obj[h] = v;
           setJawaban(it.g, obj);
           const grup = area.querySelectorAll('.seg-btn[data-h="' + h + '"]');
-          grup.forEach((x) => x.classList.toggle('dipilih', x.dataset.v === obj[h]));
+          grup.forEach((x) => {
+            const aktif = x.dataset.v === obj[h];
+            x.classList.toggle('dipilih', aktif);
+            x.setAttribute('aria-pressed', aktif ? 'true' : 'false');
+          });
         };
       });
     } else {
       const val = typeof jaw === 'string' ? jaw : '';
-      html = '<div class="seg-dua">' +
-        '<button type="button" class="seg-btn benar' + (val === 'B' ? ' dipilih' : '') + '" data-v="B">BENAR</button>' +
-        '<button type="button" class="seg-btn salah' + (val === 'S' ? ' dipilih' : '') + '" data-v="S">SALAH</button>' +
+      html = '<div class="seg-dua" role="group" aria-label="Pilih Benar atau Salah">' +
+        '<button type="button" class="seg-btn benar' + (val === 'B' ? ' dipilih' : '') + '" data-v="B" aria-pressed="' + (val === 'B' ? 'true' : 'false') + '">BENAR</button>' +
+        '<button type="button" class="seg-btn salah' + (val === 'S' ? ' dipilih' : '') + '" data-v="S" aria-pressed="' + (val === 'S' ? 'true' : 'false') + '">SALAH</button>' +
         '</div>';
       area.innerHTML = html;
       area.querySelectorAll('.seg-btn').forEach((b) => {
@@ -1836,7 +1899,11 @@ function renderJawaban(it){
           const v = b.dataset.v;
           if (app.jawaban[it.g] === v) setJawaban(it.g, ''); else setJawaban(it.g, v);
           const dip = app.jawaban[it.g];
-          area.querySelectorAll('.seg-btn').forEach((x) => x.classList.toggle('dipilih', x.dataset.v === dip));
+          area.querySelectorAll('.seg-btn').forEach((x) => {
+            const aktif = x.dataset.v === dip;
+            x.classList.toggle('dipilih', aktif);
+            x.setAttribute('aria-pressed', aktif ? 'true' : 'false');
+          });
         };
       });
     }
@@ -1850,7 +1917,7 @@ function renderJawaban(it){
         return '<div class="jodoh-row">' +
           '<span class="jodoh-no">' + (i + 1) + '.</span>' +
           '<span class="jodoh-teks">' + esc(teksKiri) + '</span>' +
-          '<select class="input" data-no="' + no + '">' +
+          '<select class="input" name="jodoh-' + it.g + '-' + no + '" aria-label="Jawaban untuk nomor ' + no + '" data-no="' + no + '">' +
           '<option value="">- pilih -</option>' +
           it.kanan.map((k) => '<option value="' + esc(k.asli || k.huruf) + '"' + (val === (k.asli || k.huruf) ? ' selected' : '') + '>' + esc(k.huruf) + '. ' + esc(k.teks) + '</option>').join('') +
           '</select></div>';
@@ -1867,13 +1934,13 @@ function renderJawaban(it){
     return;
   }
   if (it.tipe === 'ISIAN'){
-    area.innerHTML = '<input class="input isian-input" type="text" autocomplete="off" placeholder="Tulis jawabanmu di sini..." value="' + esc(typeof jaw === 'string' ? jaw : '') + '">';
+    area.innerHTML = '<input class="input isian-input" type="text" name="jawaban-' + it.g + '" autocomplete="off" aria-label="Jawaban singkat soal nomor ' + (app.index + 1) + '" placeholder="Tulis jawabanmu di sini…" value="' + esc(typeof jaw === 'string' ? jaw : '') + '">';
     const inp = area.querySelector('input');
     inp.oninput = () => setJawabanDebounced(it.g, inp.value);
     return;
   }
   if (it.tipe === 'URAIAN'){
-    area.innerHTML = '<p class="hint">Jawaban ini akan dinilai langsung oleh guru.</p><textarea class="input" rows="5" placeholder="Tulis jawabanmu di sini...">' + esc(typeof jaw === 'string' ? jaw : '') + '</textarea>';
+    area.innerHTML = '<p class="hint">Jawaban ini akan dinilai langsung oleh guru.</p><textarea class="input" rows="5" name="jawaban-' + it.g + '" aria-label="Jawaban uraian soal nomor ' + (app.index + 1) + '" placeholder="Tulis jawabanmu di sini…">' + esc(typeof jaw === 'string' ? jaw : '') + '</textarea>';
     const ta = area.querySelector('textarea');
     ta.oninput = () => setJawabanDebounced(it.g, ta.value);
     return;
@@ -1894,6 +1961,7 @@ function pindahKe(i){
   app.index = i;
   renderSoal();
   simpanSesi();
+  if ($('layar-ujian').classList.contains('aktif')) fokusKe($('teks-soal'));
 }
 /* ----------------------------- sidebar nomor ----------------------------- */
 function sidebarLayarSempit(){ return true; }
@@ -1941,6 +2009,10 @@ function aturSidebar(buka, alihkanFokus){
   layar.classList.toggle('sidebar-terbuka', buka);
   const btn = $('btn-nomor');
   if (btn) btn.setAttribute('aria-expanded', buka ? 'true' : 'false');
+  const sidebar = $('sidebar-nomor');
+  if (sidebar) sidebar.setAttribute('aria-hidden', buka ? 'false' : 'true');
+  const utama = document.querySelector('.ujian-utama');
+  if (utama) utama.inert = buka;
   if (buka) renderSidebar();
   if (alihkanFokus){
     if (buka){
@@ -2001,7 +2073,7 @@ function bukaKonfirmasi(){
   $('daftar-belum').innerHTML = belum.length
     ? '<p class="kecil"><b>Belum dijawab:</b> nomor ' + belum.map((n) =>
         '<button class="chip chip-merah chip-belum" data-i="' + (n - 1) + '">' + n + '</button>').join(' ') + '</p>'
-    : '<p class="kecil" style="color:var(--hijau-tua)"><b>Semua soal sudah dijawab. Hebat!</b></p>';
+    : '<p class="kecil teks-hijau"><b>Semua soal sudah dijawab. Hebat!</b></p>';
   $('daftar-belum').querySelectorAll('.chip-belum').forEach((b) => {
     b.onclick = () => { pindahKe(parseInt(b.dataset.i, 10)); tampilLayar('ujian'); };
   });
@@ -2014,7 +2086,7 @@ function bukaKonfirmasi(){
 }
 function konfirmasiKirim(){
   bukaModal(
-    '<h3>Kumpulkan sekarang?</h3>' +
+    '<h2>Kumpulkan sekarang?</h2>' +
     '<p class="mt-kecil">Setelah dikumpulkan, jawaban <b>tidak bisa diubah lagi</b>.</p>' +
     '<button id="btn-ya-kirim" class="tombol hijau penuh mt">Ya, Kumpulkan</button>' +
     '<button id="btn-batal-kirim" class="tombol abu penuh mt-kecil">Batal</button>'
@@ -2041,11 +2113,14 @@ async function kirim(){
   }
   if (!app.url){
     app.mengirim = false;
-    layarSelesaiGagal('GAGAL_SERVER', 'URL mapel belum diatur.');
+    simpanSelesai({
+      status: 'gagalServer',
+      pesan: 'Jawaban belum bisa dikirim karena alamat mapel belum diatur. Minta gurumu memeriksa pengaturan aplikasi, lalu coba lagi.'
+    });
     return;
   }
   tampilLayar('selesai');
-  setStatusSelesai('Mengirim jawaban...', 'Tunggu sebentar, jangan tutup aplikasi.');
+  setStatusSelesai('Mengirim jawaban…', 'Tunggu sebentar, jangan tutup aplikasi.');
   $('selesai-nilai').innerHTML = '';
   $('selesai-aksi').innerHTML = '';
   try {
@@ -2213,6 +2288,7 @@ function kembaliKeMapel(){
   app.demo = false; app.mapel = ''; app.url = '';
   app.kodeTautan = ''; app.kodeTautanDiproses = false; app.teksKodeSiap = null;
   $('in-kode-cepat').value = '';
+  bersihkanTautanKode();
   tampilLayar('mapel');
   muatConfig(false);
 }
@@ -2236,7 +2312,7 @@ function mulaiDemo(){
 }
 async function demoKirim(){
   tampilLayar('selesai');
-  setStatusSelesai('Menilai jawaban...', 'Mode demo menilai langsung di HP.');
+  setStatusSelesai('Menilai jawaban…', 'Mode demo menilai langsung di HP.');
   $('selesai-nilai').innerHTML = '';
   $('selesai-aksi').innerHTML = '';
   await new Promise((r) => setTimeout(r, 900));
@@ -2264,7 +2340,14 @@ function pasangEvent(){
     $('in-kode-cepat').value = '';
     tampilLayar('login');
   };
-  $('btn-kembali-mapel').onclick = () => tampilLayar('mapel');
+  $('btn-kembali-mapel').onclick = () => {
+    app.kodeTautan = ''; app.kodeTautanDiproses = false; app.teksKodeSiap = null;
+    app.mapel = ''; app.url = '';
+    $('in-kode-cepat').value = '';
+    bersihkanTautanKode();
+    tampilLayar('mapel');
+    renderBannerSesi();
+  };
   $('btn-periksa').onclick = periksaKode;
   $('in-kode').addEventListener('keydown', (e) => { if (e.key === 'Enter') periksaKode(); });
   $('btn-kode-cepat').onclick = muatKodeCepat;

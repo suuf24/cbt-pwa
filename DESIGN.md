@@ -48,12 +48,16 @@ Fallback: system sans. Alasan karakter brand: keterbacaan siswa kelas awal, buka
 - Tanpa glassmorphism, tanpa glow, tanpa gradien latar (R-01, R-10, R-13).
 
 ### Layout ujian (pembaruan)
-- Layar ujian memakai dua kolom di desktop: kartu soal di kiri, sidebar nomor soal di kanan.
-- Sidebar kanan bisa disembunyikan/ditampilkan lewat tombol "Nomor" di topbar, tombol
-  "Daftar Soal" di bottombar, tombol tutup, atau backdrop. Di mobile sidebar menjadi
-  drawer geser dari kanan; di desktop menjadi kolom sticky.
-- Topbar dan bottombar menjadi kartu sticky di desktop, dan bar penuh di mobile.
+- Layar ujian memakai satu area penuh setinggi viewport: topbar ringkas di atas, area soal
+yang bisa scroll sendiri di tengah, dan bottombar permanen di bawah. Halaman tidak perlu di-scroll.
+- Sidebar nomor soal adalah overlay paling atas (di atas topbar dan bottombar) di semua ukuran
+  layar. Membukanya tidak menggeser komponen lain. Tombol "Daftar Soal" di bottombar membuka
+  sidebar; tombol tutup, backdrop, dan Escape menutupnya.
+- Topbar tidak lagi memuat tombol Nomor terpisah. Isinya: mapel, nomor peserta, nomor soal,
+timer, indikator simpan, dan garis progres.
 - Jawaban terpilih selalu menampilkan state visual (border spidol, latar tint, tile huruf terisi).
+- Fokus keyboard dipindahkan ke judul layar atau teks soal saat berpindah layar/soal; modal
+  menahan fokus di dalam dialog dan mengembalikannya ke elemen pemicu.
 
 ### Dial
 - **ENERGY 2**: ramah anak (tombol besar, tile tebal) tapi tetap tenang untuk ujian.
