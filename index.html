@@ -177,57 +177,62 @@ select.input{ appearance:none; background-image:url("data:image/svg+xml;charset=
 .kode-galat .baris-galat{ font-weight:700; }
 
 /* ---------- layar ujian ---------- */
+#layar-ujian{ position:fixed; inset:0; z-index:20; background:var(--kertas); }
+#layar-ujian.aktif{ display:flex; flex-direction:column; overflow:hidden; animation:muncul .18s ease; }
 .topbar{
-  position:sticky; top:0; z-index:30;
+  flex:0 0 auto; position:relative; z-index:30;
   background:var(--kertas); border-bottom:1px solid var(--garis);
-  margin:-16px -16px 0; padding:12px 16px calc(10px + env(safe-area-inset-top));
+  padding:calc(8px + env(safe-area-inset-top)) 0 8px;
 }
-.tombol-sidebar{
-  display:inline-flex; align-items:center; justify-content:center; gap:6px;
-  min-height:44px; padding:8px 12px; border:1.5px solid var(--garis-kuat);
-  border-radius:12px; background:var(--kartu); color:var(--tinta);
-  font:inherit; font-weight:700; font-size:.85rem; cursor:pointer;
-  transition:background var(--transisi), border-color var(--transisi);
-}
-.tombol-sidebar:hover{ background:var(--spidol-tint); border-color:var(--spidol-garis); }
+.topbar-baris{ display:flex; align-items:center; justify-content:space-between; gap:10px; }
+.topbar-kiri{ min-width:0; flex:1 1 auto; }
+.topbar-mapel{ font-weight:700; font-size:.95rem; line-height:1.2; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.topbar-siswa{ font-size:.74rem; color:var(--redup); line-height:1.25; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.topbar-kanan{ display:flex; align-items:center; gap:8px; flex:0 0 auto; }
+.topbar-no{ font-size:.78rem; font-weight:700; color:var(--redup); white-space:nowrap; }
 .chip-waktu{
-  font-variant-numeric:tabular-nums; font-size:1.15rem; font-weight:700;
+  font-variant-numeric:tabular-nums; font-size:1rem; font-weight:700; line-height:1.25;
   background:var(--kartu); color:var(--tinta); border:2px solid var(--garis-kuat);
-  border-radius:var(--radius-kecil); padding:5px 14px;
+  border-radius:var(--radius-kecil); padding:3px 10px;
 }
 .chip-waktu.merah{ background:var(--merah-tint); border-color:#EFC3BC; color:var(--merah); animation:denyut 1s ease infinite; }
 @keyframes denyut{ 50%{ opacity:.65;} }
-.indikator-simpan{ opacity:0; transition:opacity .3s ease; color:var(--hijau); font-size:.82rem; font-weight:700; }
+.indikator-simpan{
+  display:block; height:14px; line-height:14px; margin-top:2px; text-align:right;
+  opacity:0; transition:opacity .3s ease; color:var(--hijau); font-size:.68rem; font-weight:700;
+}
 .indikator-simpan.muncul{ opacity:1; }
 
 /* progres terjawab: data nyata dari sesi ujian */
-.garis-progres{ height:6px; background:var(--progres-track); border-radius:999px; overflow:hidden; margin-top:10px; }
+.garis-progres{ height:4px; background:var(--progres-track); border-radius:999px; overflow:hidden; margin-top:4px; }
 .isi-progres{ height:100%; width:0%; background:var(--spidol); border-radius:999px; transition:width .3s ease; }
+.area-soal{ flex:1 1 auto; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch; padding:8px 0 10px; }
 
-.kartu-bagian{ margin-top:14px; }
-.isi-bagian{ background:var(--spidol-tint); border-radius:var(--radius-kecil); padding:12px 14px; color:var(--spidol-tua); font-weight:700; font-size:.95rem; }
+.kartu-bagian{ margin-top:0; margin-bottom:8px; }
+.isi-bagian{ background:var(--spidol-tint); border-radius:var(--radius-kecil); padding:8px 12px; color:var(--spidol-tua); font-weight:700; font-size:.86rem; }
+.ujian-utama .kartu-soal{ margin-top:0; padding:14px; border-radius:14px; }
 .no-soal-badge{
   display:inline-flex; align-items:center; justify-content:center;
-  min-width:36px; height:36px; padding:0 10px; border-radius:var(--radius-kecil);
-  background:var(--spidol); color:#fff; font-weight:700; margin-right:10px; flex:0 0 auto;
+  min-width:30px; height:30px; padding:0 8px; border-radius:var(--radius-kecil);
+  background:var(--spidol); color:#fff; font-weight:700; font-size:.9rem; margin-right:8px; flex:0 0 auto;
 }
-.kepala-soal{ display:flex; align-items:flex-start; gap:10px; }
-.teks-soal{ font-size:1.13rem; line-height:1.6; margin-top:2px; }
+.kepala-soal{ display:flex; align-items:flex-start; gap:8px; }
+.teks-soal{ font-size:1.04rem; line-height:1.48; margin-top:1px; }
 
-.opsi-list{ margin-top:18px; display:flex; flex-direction:column; gap:10px; }
-@media (min-width:768px){ .opsi-list{ display:grid; grid-template-columns:1fr 1fr; gap:10px; } }
+.opsi-list{ margin-top:12px; display:flex; flex-direction:column; gap:8px; }
+@media (min-width:768px){ .opsi-list{ display:grid; grid-template-columns:1fr 1fr; gap:8px; } }
 .opsi-item{
-  display:flex; align-items:center; gap:12px; padding:14px 15px;
-  border:1.5px solid var(--garis-kuat); border-radius:var(--radius-sedang);
-  background:var(--kartu); cursor:pointer; font-size:1.05rem;
+  display:flex; align-items:center; gap:10px; padding:10px 12px;
+  border:1.5px solid var(--garis-kuat); border-radius:10px;
+  background:var(--kartu); cursor:pointer; font-size:.98rem;
   transition:border-color var(--transisi), background var(--transisi), box-shadow var(--transisi), transform .1s ease;
 }
 .opsi-item:hover{ background:#FBFAF5; border-color:var(--spidol); }
 .opsi-item:active{ transform:scale(.995); }
 .opsi-item input{ position:absolute; width:1px; height:1px; opacity:0; pointer-events:none; }
 .opsi-item .huruf{
-  flex:0 0 auto; width:36px; height:36px; border-radius:var(--radius-kecil); background:var(--kertas);
-  border:1.5px solid var(--garis);
+  flex:0 0 auto; width:30px; height:30px; border-radius:8px; background:var(--kertas);
+  border:1.5px solid var(--garis); font-size:.9rem;
   display:flex; align-items:center; justify-content:center; font-weight:700; color:var(--redup);
   transition:background var(--transisi), color var(--transisi), border-color var(--transisi);
 }
@@ -235,32 +240,33 @@ select.input{ appearance:none; background-image:url("data:image/svg+xml;charset=
 .opsi-item.dipilih .huruf{ background:var(--spidol); border-color:var(--spidol); color:#fff; }
 .opsi-item:has(input:focus-visible){ outline:3px solid var(--spidol-tua); outline-offset:2px; }
 
-.seg-dua{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:16px; }
+.seg-dua{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px; }
 .seg-btn{
-  min-height:58px; border:2px solid var(--garis-kuat); border-radius:var(--radius-sedang);
-  background:var(--kartu); font:inherit; font-weight:700; font-size:1.05rem;
+  min-height:48px; border:2px solid var(--garis-kuat); border-radius:10px;
+  background:var(--kartu); font:inherit; font-weight:700; font-size:.98rem;
   transition:all .12s ease;
 }
 .seg-btn:hover{ background:#FDFBF6; }
 .seg-btn.benar.dipilih{ background:var(--hijau-tint); border-color:var(--hijau); color:var(--hijau); }
 .seg-btn.salah.dipilih{ background:var(--merah-tint); border-color:var(--merah); color:var(--merah); }
 
-.bs-pernyataan{ margin-top:14px; padding-bottom:14px; border-bottom:1.5px dashed var(--garis); }
+.bs-pernyataan{ margin-top:10px; padding-bottom:10px; border-bottom:1.5px dashed var(--garis); }
 .bs-pernyataan:last-child{ border-bottom:none; padding-bottom:0; }
-.bs-teks{ font-size:1.02rem; margin-bottom:8px; display:flex; gap:8px; }
+.bs-teks{ font-size:.96rem; margin-bottom:6px; display:flex; gap:6px; }
 .bs-huruf{ font-weight:700; color:var(--spidol-tua); }
 
-.jodoh-row{ display:flex; align-items:center; gap:10px; margin-top:12px; }
+.jodoh-row{ display:flex; align-items:center; gap:8px; margin-top:8px; }
 .jodoh-no{ font-weight:700; color:var(--spidol-tua); flex:0 0 auto; }
-.jodoh-teks{ flex:1 1 auto; font-size:1.02rem; }
-.jodoh-row select{ flex:0 0 46%; min-height:50px; }
-.isian-input{ font-size:1.15rem; margin-top:14px; }
+.jodoh-teks{ flex:1 1 auto; font-size:.96rem; }
+.jodoh-row select{ flex:0 0 46%; min-height:44px; }
+.isian-input{ font-size:1.05rem; margin-top:10px; }
+.ujian-utama textarea.input{ min-height:88px; }
 
 /* garis putus-putus: motif titik-titik lembar jawaban */
 .btn-ragu{
-  margin-top:16px; width:100%; min-height:48px;
-  border:1.5px dashed var(--garis-kuat); border-radius:var(--radius-sedang);
-  background:var(--kartu); color:var(--redup); font:inherit; font-weight:700; cursor:pointer;
+  margin-top:10px; width:100%; min-height:42px; padding:6px 10px;
+  border:1.5px dashed var(--garis-kuat); border-radius:10px;
+  background:var(--kartu); color:var(--redup); font:inherit; font-weight:700; font-size:.9rem; cursor:pointer;
   display:flex; align-items:center; justify-content:center; gap:8px;
   transition:background var(--transisi), border-color var(--transisi), color var(--transisi);
 }
@@ -269,14 +275,14 @@ select.input{ appearance:none; background-image:url("data:image/svg+xml;charset=
 .btn-ragu svg{ color:currentColor; }
 
 .bottombar{
-  position:sticky; bottom:0; z-index:30;
+  flex:0 0 auto; position:relative; z-index:30;
   background:var(--kertas); border-top:1px solid var(--garis);
-  margin:16px -16px calc(-24px - env(safe-area-inset-bottom)); padding:10px 12px calc(10px + env(safe-area-inset-bottom));
-  display:grid; grid-template-columns:1fr 1.3fr 1fr; gap:8px;
+  margin:0; padding:8px 0 calc(8px + env(safe-area-inset-bottom));
+  display:grid; grid-template-columns:1fr 1.25fr 1fr; gap:8px;
 }
-.bottombar .tombol{ min-height:54px; padding:8px; font-size:.95rem; }
-.btn-nomor{ background:var(--kartu); border:2px solid var(--garis-kuat); color:var(--tinta); font-weight:700; flex-direction:column; gap:2px; }
-.btn-nomor .angka{ color:var(--spidol-tua); font-size:1.05rem; }
+.bottombar .tombol{ min-height:48px; padding:6px 8px; font-size:.9rem; border-radius:10px; }
+.btn-nomor{ background:var(--kartu); border:2px solid var(--garis-kuat); color:var(--tinta); font-weight:700; flex-direction:column; gap:0; line-height:1.15; }
+.btn-nomor .angka{ color:var(--spidol-tua); font-size:1rem; }
 
 /* ---------- modal & toast ---------- */
 .modal{
@@ -335,13 +341,19 @@ select.input{ appearance:none; background-image:url("data:image/svg+xml;charset=
 
 @media (min-width:560px){ body{ font-size:18px; } }
 
-/* ---------- layout ujian + sidebar nomor (kanan, bisa disembunyikan) ---------- */
-.ujian-layout{ display:grid; grid-template-columns:minmax(0,1fr); gap:22px; }
-.ujian-utama{ width:100%; max-width:960px; margin:0 auto; min-width:0; }
+/* ---------- layout ujian + sidebar nomor (overlay paling atas) ---------- */
+.ujian-layout{ flex:1; min-height:0; width:100%; max-width:960px; margin:0 auto; padding:0 12px; display:flex; flex-direction:column; }
+.ujian-utama{ flex:1; min-height:0; display:flex; flex-direction:column; width:100%; min-width:0; }
 .sidebar-nomor{
-  background:var(--kartu); border:1px solid var(--garis); border-radius:var(--radius);
-  box-shadow:var(--bayang-kartu); padding:18px; display:flex; flex-direction:column; gap:14px;
+  position:fixed; top:0; right:0; bottom:0; z-index:90;
+  width:min(86vw, 330px); border-radius:20px 0 0 20px; border:1px solid var(--garis); border-right:none;
+  background:var(--kartu); box-shadow:var(--bayang-melayang);
+  padding:20px 16px calc(20px + env(safe-area-inset-bottom));
+  overflow-y:auto; display:flex; flex-direction:column; gap:14px;
+  transform:translateX(105%); visibility:hidden; pointer-events:none;
+  transition:transform .24s cubic-bezier(.2,.7,.2,1), visibility .24s;
 }
+#layar-ujian.sidebar-terbuka .sidebar-nomor{ transform:none; visibility:visible; pointer-events:auto; }
 .sidebar-kepala{ display:flex; align-items:flex-start; justify-content:space-between; gap:10px; }
 .sidebar-judul{ font-size:1rem; line-height:1.3; }
 .sidebar-meta{ font-size:.82rem; color:var(--redup); margin-top:3px; }
@@ -356,39 +368,9 @@ select.input{ appearance:none; background-image:url("data:image/svg+xml;charset=
 .sidebar-nomor .nav-btn{ border-radius:12px; border-width:1.5px; min-height:44px; }
 .sidebar-nomor .legend{ margin-top:0; }
 .sidebar-nomor .tombol{ margin-top:auto; }
-.sidebar-backdrop{ display:none; }
-
-@media (max-width:999px){
-  .sidebar-backdrop{
-    position:fixed; inset:0; z-index:65; background:rgba(35,32,27,.45);
-  }
-  #layar-ujian.sidebar-terbuka .sidebar-backdrop{ display:block; }
-  .sidebar-nomor{
-    position:fixed; top:0; right:0; bottom:0; z-index:70;
-    width:min(86vw, 330px); border-radius:20px 0 0 20px; border-right:none;
-    overflow-y:auto; padding:20px 16px calc(20px + env(safe-area-inset-bottom));
-    transform:translateX(105%); visibility:hidden; pointer-events:none;
-    transition:transform .24s cubic-bezier(.2,.7,.2,1), visibility .24s;
-  }
-  #layar-ujian.sidebar-terbuka .sidebar-nomor{ transform:none; visibility:visible; pointer-events:auto; }
-}
-@media (min-width:1000px){
-  .sidebar-backdrop{ display:none !important; }
-  .sidebar-nomor{ display:none; }
-  .topbar{
-    margin:0; top:12px; padding:14px 18px; border:1px solid var(--garis);
-    border-radius:18px; box-shadow:var(--bayang-kartu); background:var(--kartu);
-  }
-  .bottombar{
-    margin:16px 0 0; border:1px solid var(--garis); border-radius:18px;
-    box-shadow:var(--bayang-kartu); background:var(--kartu); padding:10px 12px;
-  }
-  #layar-ujian.sidebar-terbuka .ujian-layout{ grid-template-columns:minmax(0,1fr) 300px; align-items:start; }
-  #layar-ujian.sidebar-terbuka .sidebar-nomor{
-    display:flex; position:sticky; top:16px; align-self:start;
-    max-height:calc(100dvh - 32px); overflow-y:auto;
-  }
-}
+.sidebar-backdrop{ display:none; position:fixed; inset:0; z-index:85; background:rgba(35,32,27,.45); }
+#layar-ujian.sidebar-terbuka .sidebar-backdrop{ display:block; }
+@media (min-width:640px){ .ujian-layout{ padding:0 18px; } }
 @media (prefers-reduced-motion:reduce){ *{ animation:none !important; transition:none !important; } }
 </style>
 </head>
@@ -458,43 +440,39 @@ select.input{ appearance:none; background-image:url("data:image/svg+xml;charset=
     <div class="ujian-layout">
       <div class="ujian-utama">
         <div class="topbar">
-          <div class="baris antara tengah-y">
-            <div>
-              <div class="kecil redup tebal" id="ujian-mapel">-</div>
-              <div class="kecil" id="ujian-siswa">-</div>
+          <div class="topbar-baris">
+            <div class="topbar-kiri">
+              <div class="topbar-mapel" id="ujian-mapel">-</div>
+              <div class="topbar-siswa" id="ujian-siswa">-</div>
             </div>
-            <div class="chip-waktu" id="waktu">--:--</div>
-          </div>
-          <div class="baris antara tengah-y mt-kecil">
-            <span id="no-soal" class="tebal kecil">Soal 1</span>
-            <div class="baris tengah-y" style="gap:8px">
-              <span id="indikator-simpan" class="indikator-simpan">Tersimpan otomatis &#10003;</span>
-              <button type="button" id="btn-toggle-sidebar" class="tombol-sidebar" aria-controls="sidebar-nomor" aria-expanded="false">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
-                Nomor
-              </button>
+            <div class="topbar-kanan">
+              <span id="no-soal" class="topbar-no">Soal 1</span>
+              <div class="chip-waktu" id="waktu">--:--</div>
             </div>
           </div>
+          <span id="indikator-simpan" class="indikator-simpan">Tersimpan otomatis &#10003;</span>
           <div class="garis-progres" role="progressbar" aria-label="Progres terjawab" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
             <div class="isi-progres" id="isi-progres"></div>
           </div>
         </div>
 
-        <div id="kartu-bagian" class="kartu-bagian" hidden><div class="isi-bagian" id="isi-bagian"></div></div>
+        <div class="area-soal" id="area-soal">
+          <div id="kartu-bagian" class="kartu-bagian" hidden><div class="isi-bagian" id="isi-bagian"></div></div>
 
-        <div class="kartu">
-          <div class="kepala-soal">
-            <span class="no-soal-badge" id="badge-no">1</span>
-            <div class="teks-soal" id="teks-soal"></div>
+          <div class="kartu kartu-soal">
+            <div class="kepala-soal">
+              <span class="no-soal-badge" id="badge-no">1</span>
+              <div class="teks-soal" id="teks-soal"></div>
+            </div>
+            <div id="area-jawaban"></div>
           </div>
-          <div id="area-jawaban"></div>
-        </div>
 
-        <button id="btn-ragu" class="btn-ragu"></button>
+          <button id="btn-ragu" class="btn-ragu"></button>
+        </div>
 
         <div class="bottombar">
           <button id="btn-sebelum" class="tombol abu">&#8592; Sebelum</button>
-          <button id="btn-nomor" class="tombol btn-nomor"><span class="angka" id="nomor-progress">0/0</span><span>Daftar Soal</span></button>
+          <button id="btn-nomor" class="tombol btn-nomor" aria-controls="sidebar-nomor" aria-expanded="false"><span class="angka" id="nomor-progress">0/0</span><span>Daftar Soal</span></button>
           <button id="btn-berikut" class="tombol utama">Berikut &#8594;</button>
         </div>
       </div>
@@ -680,7 +658,7 @@ const PENGATURAN = {
   PROXY_API: "/api/proxy",   /* proxy serverless Vercel (api/proxy.js); bila PWA di GitHub Pages, isi URL penuh: "https://nama-project.vercel.app/api/proxy" */
   GUNAKAN_PROXY_CORS: true,  /* cadangan otomatis jika Pastebin diblokir CORS browser */
   JEDA_ANTREAN_DETIK: 30,    /* seberapa sering antrean kirim ulang dicoba */
-  VERSI_APLIKASI: "1.3.3"
+  VERSI_APLIKASI: "1.3.4"
 };
 
 /* ============================= UTIL DASAR ============================ */
@@ -990,11 +968,23 @@ function acakArr(arr, rnd){
   }
   return a;
 }
+function buatSeedSesi(){
+  try {
+    const a = new Uint32Array(1);
+    crypto.getRandomValues(a);
+    return a[0] >>> 0;
+  } catch (e){
+    return ((Date.now() ^ Math.floor(Math.random() * 0xFFFFFFFF)) >>> 0);
+  }
+}
 
 /* Menyusun model tampilan siswa: urutan soal/opsi (jika [ACAK]) dipetakan
-   ke indeks asli, sehingga jawaban tetap direkam dengan huruf/posisi asli. */
-function susunUjian(hasil, username, kode){
-  const rnd = buatAcak(hashTeks(normTeks(username) + '|' + normTeks(kode) + '|' + hasil.header.judul));
+   ke indeks asli, sehingga jawaban tetap direkam dengan huruf/posisi asli.
+   Seed dibuat sekali per sesi dan disimpan bersama sesi, jadi urutan tetap
+   sama saat lanjut/reload, tetapi tiap sesi ujian punya urutan sendiri. */
+function susunUjian(hasil, seed){
+  const seedSesi = (typeof seed === 'number' ? seed : buatSeedSesi()) >>> 0;
+  const rnd = buatAcak(seedSesi ^ hashTeks(hasil.header.judul || ''));
   const flat = [];
   hasil.sections.forEach((bag, idxBag) => {
     bag.soal.forEach((s) => flat.push({ bag: bag, idxBag: idxBag, s: s }));
@@ -1027,7 +1017,7 @@ function susunUjian(hasil, username, kode){
       kunci: s.kunci
     };
   });
-  return { header: hasil.header, daftar: daftar, maksAuto: hasil.maksAuto, maksUraian: hasil.maksUraian };
+  return { header: hasil.header, daftar: daftar, maksAuto: hasil.maksAuto, maksUraian: hasil.maksUraian, seed: seedSesi };
 }
 
 /* Daftar datar soal sesuai urutan file (dipakai penilaian; g = nomor internal) */
@@ -1191,7 +1181,7 @@ let elemenFokusTerakhir = null;
 document.addEventListener('keydown', (e) => {
   if (e.key !== 'Escape') return;
   if ($('modal').classList.contains('tampil')) tutupModal();
-  else if (sidebarLayarSempit() && sidebarTerbuka()) aturSidebar(false, true);
+  else if (sidebarTerbuka()) aturSidebar(false, true);
 });
 function setTombolProses(btn, proses, teksProses){
   if (proses){
@@ -1684,7 +1674,7 @@ function setHeaderUjian(){
   $('ujian-siswa').textContent = (app.nama ? app.nama + ' - ' : '') + app.user + ' - kode ' + app.kode;
 }
 function mulaiUjian(hasil){
-  app.ujian = susunUjian(hasil, app.user, app.kode);
+  app.ujian = susunUjian(hasil, buatSeedSesi());
   app.mulai = Date.now();
   app.index = 0;
   app.jawaban = {};
@@ -1731,7 +1721,9 @@ function renderSoal(){
     $('kartu-bagian').hidden = true;
   }
   $('badge-no').textContent = app.index + 1;
-  $('no-soal').textContent = 'Soal ' + (app.index + 1) + ' dari ' + d.length;
+  $('no-soal').textContent = 'Soal ' + (app.index + 1) + '/' + d.length;
+  const areaSoal = $('area-soal');
+  if (areaSoal) areaSoal.scrollTop = 0;
   $('teks-soal').innerHTML = esc(it.teks).replace(/\n/g, '<br>');
   const btnRagu = $('btn-ragu');
   const ragu = !!app.ragu[it.g];
@@ -1904,7 +1896,7 @@ function pindahKe(i){
   simpanSesi();
 }
 /* ----------------------------- sidebar nomor ----------------------------- */
-function sidebarLayarSempit(){ return window.innerWidth < 1000; }
+function sidebarLayarSempit(){ return true; }
 function sidebarTerbuka(){ return $('layar-ujian').classList.contains('sidebar-terbuka'); }
 function renderSidebar(){
   if (!app.ujian) return;
@@ -1947,7 +1939,7 @@ function perbaruiSidebar(jmlTerjawab){
 function aturSidebar(buka, alihkanFokus){
   const layar = $('layar-ujian');
   layar.classList.toggle('sidebar-terbuka', buka);
-  const btn = $('btn-toggle-sidebar');
+  const btn = $('btn-nomor');
   if (btn) btn.setAttribute('aria-expanded', buka ? 'true' : 'false');
   if (buka) renderSidebar();
   if (alihkanFokus){
@@ -2283,11 +2275,10 @@ function pasangEvent(){
     else pindahKe(app.index + 1);
   };
   $('btn-nomor').onclick = toggleSidebar;
-  $('btn-toggle-sidebar').onclick = toggleSidebar;
   $('btn-tutup-sidebar').onclick = () => aturSidebar(false, true);
   $('sidebar-backdrop').onclick = () => aturSidebar(false, true);
   $('btn-kumpul-sidebar').onclick = () => {
-    if (sidebarLayarSempit()) aturSidebar(false, false);
+    aturSidebar(false, false);
     bukaKonfirmasi();
   };
   $('btn-ragu').onclick = () => {
