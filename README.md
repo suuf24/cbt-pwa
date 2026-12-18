@@ -223,10 +223,12 @@ memperbaiki soal sebelum ujian.
 - **Antrean kirim offline**: submit gagal karena sinyal → jawaban masuk antrean
   di HP dan dikirim otomatis saat online (dicoba tiap 30 detik + saat sinyal
   kembali). Server menolak duplikat (`SUDAH_MENGIRIM`), jadi tidak ada nilai ganda.
-- **Pengacakan**: `[ACAK] soal,opsi` mengacak urutan sekali untuk tiap sesi
-  ujian. Seed disimpan bersama sesi, jadi lanjut/reload tetap memakai urutan
-  yang sama, sedangkan sesi baru mendapat urutan sendiri. Jawaban tetap
-  direkam pada nomor asli sehingga penilaian tidak terpengaruh.
+- **Pengacakan**: `[ACAK] soal,opsi` mengacak urutan soal dan pilihan **di dalam
+  setiap bagian/sesi saja**; urutan bagian (PG, PGK, BS, JODOH, ISIAN, URAIAN)
+  tetap sesuai file soal. Seed dibuat sekali per sesi dan disimpan bersama sesi,
+  jadi lanjut/reload tetap memakai urutan yang sama, sedangkan sesi baru
+  mendapat urutan sendiri. Jawaban tetap direkam pada nomor asli sehingga
+  penilaian tidak terpengaruh.
 - **Pengaman ganda kirim**: tombol Kumpulkan dinonaktifkan setelah ditekan.
 
 ---

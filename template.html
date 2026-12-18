@@ -248,8 +248,8 @@ footer a{ font-weight:700; }
         <div class="pilih-tipe">
           <label class="opsi-tipe"><input type="checkbox" data-tipe="PG" checked><span><b>PG</b><small>Pilihan ganda, satu jawaban</small></span></label>
           <label class="opsi-tipe"><input type="checkbox" data-tipe="PGK" checked><span><b>PGK</b><small>Pilihan ganda, banyak jawaban</small></span></label>
-          <label class="opsi-tipe"><input type="checkbox" data-tipe="JODOH" checked><span><b>JODOH</b><small>Menjodohkan dua daftar</small></span></label>
           <label class="opsi-tipe"><input type="checkbox" data-tipe="BS" checked><span><b>BS</b><small>Benar atau salah</small></span></label>
+          <label class="opsi-tipe"><input type="checkbox" data-tipe="JODOH" checked><span><b>JODOH</b><small>Menjodohkan dua daftar</small></span></label>
           <label class="opsi-tipe"><input type="checkbox" data-tipe="ISIAN" checked><span><b>ISIAN</b><small>Isian singkat</small></span></label>
           <label class="opsi-tipe"><input type="checkbox" data-tipe="URAIAN" checked><span><b>URAIAN</b><small>Jawaban panjang, dinilai guru</small></span></label>
         </div>
@@ -372,7 +372,7 @@ const TIPE = {
   }
 };
 
-const URUTAN = ['PG', 'PGK', 'JODOH', 'BS', 'ISIAN', 'URAIAN'];
+const URUTAN = ['PG', 'PGK', 'BS', 'JODOH', 'ISIAN', 'URAIAN'];
 
 const el = (id) => document.getElementById(id);
 let toastTimer = null;

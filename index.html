@@ -683,7 +683,7 @@ const PENGATURAN = {
   PROXY_API: "/api/proxy",   /* proxy serverless Vercel (api/proxy.js); bila PWA di GitHub Pages, isi URL penuh: "https://nama-project.vercel.app/api/proxy" */
   GUNAKAN_PROXY_CORS: true,  /* cadangan otomatis jika Pastebin diblokir CORS browser */
   JEDA_ANTREAN_DETIK: 30,    /* seberapa sering antrean kirim ulang dicoba */
-  VERSI_APLIKASI: "1.3.5"
+  VERSI_APLIKASI: "1.3.6"
 };
 
 /* ============================= UTIL DASAR ============================ */
@@ -1014,7 +1014,13 @@ function susunUjian(hasil, seed){
   hasil.sections.forEach((bag, idxBag) => {
     bag.soal.forEach((s) => flat.push({ bag: bag, idxBag: idxBag, s: s }));
   });
-  const urutan = hasil.header.acakSoal ? acakArr(flat.map((_, i) => i), rnd) : flat.map((_, i) => i);
+  /* Urutan bagian/sesi tidak diacak. Pengacakan soal hanya di dalam
+     masing-masing bagian, jadi PG, PGK, BS, JODOH, ISIAN, URAIAN tetap urut. */
+  const urutan = [];
+  hasil.sections.forEach((bag, idxBag) => {
+    const idxBagIni = flat.map((_, i) => i).filter((i) => flat[i].idxBag === idxBag);
+    urutan.push(...(hasil.header.acakSoal ? acakArr(idxBagIni, rnd) : idxBagIni));
+  });
   const hurufTampil = (i) => 'abcdefghijklmnopqrstuvwxyz'.charAt(i) || String(i + 1);
   const daftar = urutan.map((idxAsli) => {
     const { bag, idxBag, s } = flat[idxAsli];
