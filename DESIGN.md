@@ -2,15 +2,17 @@
 
 ## Design Read
 > Reading this as: aplikasi ujian (CBT) untuk siswa SD/MI kelas 3-6, dengan bahasa visual
-> "buku tulis siswa" (exercise book) yang hangat dan fokus, dial ENERGY 2 / RHYTHM 1 / MOTION 1.
+> dashboard bersih: latar sejuk, kartu putih, aksen biru, dan panel samping biru tua,
+> dial ENERGY 2 / RHYTHM 1 / MOTION 1.
 
-## Identitas: "Buku Tulis"
-Aplikasi ujian SD harus terasa seperti lembar latihan yang diketik rapi: kertas hangat,
-tinta pekat, satu warna spidol papan tulis, dan motif penomoran buku latihan.
+## Identitas: "Dashboard Biru"
+Aplikasi ujian SD memakai tone dashboard modern yang tenang: latar abu-biru muda, kartu putih
+bersudut membulat dengan bayangan tipis, aksen biru untuk aksi utama, dan panel samping
+bergradasi biru tua untuk navigasi nomor soal. Motif penomoran buku latihan tetap dipertahankan.
 
 ### Motif identitas (R-20, R-31)
-1. **Tile penomoran buku latihan**: nomor soal, huruf opsi, dan inisial mapel selalu berada
-   di dalam tile persegi-membulat, seperti penomoran soal di buku latihan cetak.
+1. **Tile penomoran**: nomor soal, huruf opsi, dan inisial mapel selalu berada
+   di dalam tile persegi-membulat.
    Alasan: memberi konsistensi visual yang khas aplikasi ini dan menonjolkan penomoran
    yang memang penting bagi siswa SD.
 2. **Garis titik-titik (soal isian)**: bidang jawaban isian/uraian memakai garis putus-putus
@@ -19,18 +21,20 @@ tinta pekat, satu warna spidol papan tulis, dan motif penomoran buku latihan.
 ### Palet (R-29: 2 warna inti + 1 aksen; status fungsional tidak dihitung dekoratif)
 | Token | Nilai | Peran | Alasan satu baris (R-31) |
 |---|---|---|---|
-| Kertas | `#FBF7EF` | latar halaman | kertas hangat = identitas buku tulis, bukan abu-abu SaaS |
-| Kartu | `#FFFFFF` | permukaan kartu | kontras lembut terhadap kertas, tanpa bayangan |
-| Tinta | `#33302A` | teks utama | tinta hangat, kontras 12.3:1 di kertas |
-| Redup | `#6A6255` | teks sekunder | 5.6:1 di kertas, tetap terbaca di kelas terang |
-| **Spidol (inti)** | `#0F766E` | tombol utama, terpilih, progress | hijau-toska papan tulis: warna kelas/sekolah, 5.47:1 dengan putih |
-| Spidol tua | `#0C5B54` | hover, teks tautan, fokus | versi lebih pekat untuk teks (7.4:1) |
-| Tint spidol | `#E7F4F1` | latar terpilih/chip | membedakan keadaan "aktif" tanpa glow |
-| **Aksen (Ragu)** | `#C26A0D` / teks `#8A4604` / tint `#FCEFD9` | ragu-ragu saja | satu aksen di satu momen fungsional: menandai soal ragu |
-| Hijau | teks `#166534` / tint `#E5F4E8` | terjawab/BENAR | status fungsional |
-| Merah | teks `#A32218` / tint `#FBEAE7` | salah/waktu habis | status fungsional |
+| Kertas | `#F1F4FA` | latar halaman | abu-biru muda yang sejuk, kartu putih menonjol |
+| Kartu | `#FFFFFF` | permukaan kartu | kontras lembut terhadap kertas, bayangan tipis |
+| Tinta | `#1B2340` | teks utama | navy pekat, kontras 15.4:1 di kartu |
+| Redup | `#5D6884` | teks sekunder | 5.0:1 di kertas, tetap terbaca di kelas terang |
+| **Spidol (inti)** | `#3556D6` | tombol utama, terpilih, progress | biru dashboard, 6.08:1 dengan putih |
+| Spidol tua | `#263FA6` | hover, teks tautan, fokus | versi lebih pekat untuk teks (8.96:1) |
+| Tint spidol | `#E9EEFC` | latar terpilih/chip | membedakan keadaan "aktif" tanpa glow |
+| Navy panel | `#1B3180` → `#0D1A45` | panel samping nomor soal | gradasi biru tua seperti sidebar dashboard |
+| **Aksen (Ragu)** | `#C2710C` / teks `#8A4A04` / tint `#FCEFD9` | ragu-ragu saja | satu aksen di satu momen fungsional: menandai soal ragu |
+| Hijau | teks `#0E6B46` / tint `#E6F6EE` | terjawab/BENAR | status fungsional |
+| Merah | teks `#B3261E` / tint `#FDECEA` | salah/waktu habis | status fungsional |
 
-Semua pasangan diverifikasi WCAG AA lewat `scripts/cek_kontras.py` (25/25 PASS, R-25).
+Semua pasangan teks diverifikasi WCAG AA (rasio >= 4.5:1). Batas komponen interaktif
+(`--garis-kuat` `#7A86A6`) lolos kontras non-teks >= 3:1.
 
 ### Tipografi (R-06)
 **Andika** (SIL Open Font License, di-bundle lokal `./fonts/`): rancangan SIL khusus untuk

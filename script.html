@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#F8F5EE">
+<meta name="theme-color" content="#F1F4FA">
 <meta name="color-scheme" content="light">
 <meta name="description" content="Salin kode Google Apps Script CBT SD untuk menilai jawaban dan mengisi Spreadsheet">
 <title>Script Apps Script - CBT SD</title>
@@ -21,13 +21,13 @@
   src:url('/fonts/andika-latin-700.woff2') format('woff2');
 }
 :root{
-  --kertas:#F8F5EE; --kartu:#FFFFFF; --tinta:#2E2B25; --redup:#6A6255;
-  --spidol:#0E766E; --spidol-tua:#0B5B55; --spidol-tint:#E6F3F0; --spidol-garis:#8FCDC4;
-  --hijau:#166534; --hijau-tua:#14512B; --hijau-tint:#E6F4E9;
-  --jingga:#C26A0D; --jingga-tua:#8A4604; --jingga-tint:#FCEFD9;
-  --garis:#E4DDD0; --garis-kuat:#7D7462;
-  --radius:16px; --radius-sedang:12px;
-  --bayang-kartu:0 1px 2px rgba(46,43,37,.05);
+  --kertas:#F1F4FA; --kartu:#FFFFFF; --tinta:#1B2340; --redup:#5D6884;
+  --spidol:#3556D6; --spidol-tua:#263FA6; --spidol-tint:#E9EEFC; --spidol-garis:#A8B8F0;
+  --hijau:#0E6B46; --hijau-tua:#0B5437; --hijau-tint:#E6F6EE;
+  --jingga:#C2710C; --jingga-tua:#8A4A04; --jingga-tint:#FCEFD9;
+  --garis:#E3E8F2; --garis-kuat:#7A86A6;
+  --radius:18px; --radius-sedang:12px;
+  --bayang-kartu:0 1px 2px rgba(27,35,64,.04), 0 6px 18px rgba(27,35,64,.05);
   --transisi:160ms cubic-bezier(.2,.7,.2,1);
 }
 *{ box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
@@ -45,12 +45,12 @@ button:disabled{ cursor:not-allowed; }
 .lewati-ke-konten{
   position:fixed; left:12px; top:-64px; z-index:100;
   background:var(--spidol); color:#fff; padding:10px 14px; border-radius:8px;
-  font-weight:700; text-decoration:none; box-shadow:0 10px 30px rgba(46,43,37,.25);
+  font-weight:700; text-decoration:none; box-shadow:0 10px 30px rgba(13,26,69,.25);
   transition:top .15s ease;
 }
 .lewati-ke-konten:focus{ top:calc(12px + env(safe-area-inset-top)); }
 #konten-utama:focus{ outline:none; }
-.topbar{ border-bottom:1px solid var(--garis); background:var(--kertas); position:sticky; top:0; z-index:5; }
+.topbar{ border-bottom:1px solid var(--garis); background:var(--kartu); position:sticky; top:0; z-index:5; }
 .topbar-isi{ max-width:1120px; margin:0 auto; padding:12px 16px; display:flex; align-items:center; justify-content:space-between; gap:12px; }
 .merek{ display:flex; align-items:center; gap:10px; text-decoration:none; color:var(--tinta); font-weight:700; }
 .merek img{ width:34px; height:34px; border-radius:9px; border:1px solid var(--garis); }
@@ -61,7 +61,7 @@ button:disabled{ cursor:not-allowed; }
   border:1.5px solid var(--garis-kuat); background:var(--kartu);
   transition:background var(--transisi), border-color var(--transisi);
 }
-.tautan-kembali:hover{ background:#F5F0E6; }
+.tautan-kembali:hover{ background:#F2F5FC; }
 .kontainer{ max-width:1120px; margin:0 auto; padding:24px 16px calc(40px + env(safe-area-inset-bottom)); }
 .hero{ display:flex; flex-direction:column; align-items:flex-start; gap:10px; margin-bottom:18px; }
 .hero h1{ font-size:clamp(1.9rem, 5vw, 2.5rem); line-height:1.12; letter-spacing:-.02em; }
@@ -94,17 +94,17 @@ button:disabled{ cursor:not-allowed; }
   transition:transform .1s ease, background var(--transisi), border-color var(--transisi);
 }
 .tombol:active:not(:disabled){ transform:translateY(1px) scale(.99); }
-.tombol.utama{ background:var(--spidol); color:#fff; box-shadow:0 1px 0 rgba(11,91,85,.35); }
+.tombol.utama{ background:var(--spidol); color:#fff; box-shadow:0 1px 0 rgba(38,63,166,.35); }
 .tombol.utama:hover:not(:disabled){ background:var(--spidol-tua); }
-.tombol.abu{ background:var(--kartu); color:var(--tinta); border:2px solid var(--garis-kuat); }
-.tombol.abu:hover:not(:disabled){ background:#F5F0E6; }
+.tombol.abu{ background:var(--kartu); color:var(--tinta); border:1.5px solid var(--garis-kuat); }
+.tombol.abu:hover:not(:disabled){ background:#F2F5FC; }
 .tombol:disabled{ opacity:.45; }
 .kepala-script{ display:flex; align-items:flex-start; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:12px; }
 .kode{
   width:100%; min-height:520px; padding:16px; margin-top:4px;
   font-family:"Cascadia Code", Consolas, "Courier New", monospace;
   font-size:.82rem; line-height:1.55; white-space:pre; overflow:auto;
-  color:var(--tinta); background:#FCFAF5; border:1.5px solid var(--garis);
+  color:var(--tinta); background:#F7F9FE; border:1.5px solid var(--garis);
   border-radius:14px; resize:vertical; cursor:text;
 }
 .kode:focus{ border-color:var(--spidol); box-shadow:0 0 0 3px var(--spidol-tint); }
@@ -115,7 +115,7 @@ button:disabled{ cursor:not-allowed; }
   position:fixed; left:50%; bottom:calc(20px + env(safe-area-inset-bottom));
   transform:translate(-50%, 16px); opacity:0; pointer-events:none;
   background:var(--tinta); color:#fff; padding:10px 16px; border-radius:12px;
-  font-size:.9rem; font-weight:700; box-shadow:0 10px 30px rgba(46,43,37,.25);
+  font-size:.9rem; font-weight:700; box-shadow:0 10px 30px rgba(13,26,69,.25);
   transition:opacity .18s ease, transform .18s ease; z-index:20; max-width:calc(100vw - 32px);
 }
 .toast.tampil{ opacity:1; transform:translate(-50%, 0); }
