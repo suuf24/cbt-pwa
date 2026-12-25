@@ -106,6 +106,7 @@ p.redup, .redup{ color:var(--redup); }
 .chip.merah, .chip.chip-merah{ background:var(--merah-tint); color:var(--merah); }
 .chip.putih{ background:var(--kartu); color:var(--tinta); border:1.5px solid var(--garis); }
 .chip-belum{ min-width:44px; min-height:44px; justify-content:center; font-size:1rem; border:1.5px solid #F3C9C5; font-weight:700; }
+.chip-belum-baris{ display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
 
 .tombol{
   display:inline-flex; align-items:center; justify-content:center; gap:8px;
@@ -213,7 +214,7 @@ select.input{ appearance:none; background-image:url("data:image/svg+xml;charset=
 .chip-waktu.merah{ background:var(--merah-tint); border-color:#F3C9C5; color:var(--merah); animation:denyut 1s ease infinite; }
 @keyframes denyut{ 50%{ opacity:.65;} }
 .indikator-simpan{
-  display:block; height:14px; line-height:14px; margin-top:2px; text-align:right;
+  display:block; height:14px; line-height:14px; margin-top:2px; padding:0 16px; text-align:right;
   opacity:0; transition:opacity .3s ease; color:var(--hijau); font-size:.68rem; font-weight:700;
 }
 .indikator-simpan.muncul{ opacity:1; }
@@ -1872,15 +1873,18 @@ function renderJawaban(it){
     return;
   }
   if (it.tipe === 'BS'){
+    const inggris = /inggris|english/i.test(app.mapel || '');
+    const labelB = inggris ? 'TRUE' : 'BENAR';
+    const labelS = inggris ? 'FALSE' : 'SALAH';
     if (it.multi){
-      html = '<p class="hint">Tentukan Benar atau Salah untuk tiap pernyataan.</p>' +
+      html = '<p class="hint">Tentukan ' + labelB + ' atau ' + labelS + ' untuk tiap pernyataan.</p>' +
         it.opsi.map((o) => {
           const val = jaw && typeof jaw === 'object' && !Array.isArray(jaw) ? jaw[o.huruf] : '';
           return '<div class="bs-pernyataan">' +
             '<div class="bs-teks"><span class="bs-huruf">' + esc(o.huruf) + '.</span><span>' + esc(o.teks) + '</span></div>' +
             '<div class="seg-dua">' +
-            '<button type="button" class="seg-btn benar' + (val === 'B' ? ' dipilih' : '') + '" data-h="' + esc(o.huruf) + '" data-v="B" aria-pressed="' + (val === 'B' ? 'true' : 'false') + '" aria-label="BENAR untuk pernyataan ' + esc(o.huruf) + '">BENAR</button>' +
-            '<button type="button" class="seg-btn salah' + (val === 'S' ? ' dipilih' : '') + '" data-h="' + esc(o.huruf) + '" data-v="S" aria-pressed="' + (val === 'S' ? 'true' : 'false') + '" aria-label="SALAH untuk pernyataan ' + esc(o.huruf) + '">SALAH</button>' +
+            '<button type="button" class="seg-btn benar' + (val === 'B' ? ' dipilih' : '') + '" data-h="' + esc(o.huruf) + '" data-v="B" aria-pressed="' + (val === 'B' ? 'true' : 'false') + '" aria-label="' + labelB + ' untuk pernyataan ' + esc(o.huruf) + '">' + labelB + '</button>' +
+            '<button type="button" class="seg-btn salah' + (val === 'S' ? ' dipilih' : '') + '" data-h="' + esc(o.huruf) + '" data-v="S" aria-pressed="' + (val === 'S' ? 'true' : 'false') + '" aria-label="' + labelS + ' untuk pernyataan ' + esc(o.huruf) + '">' + labelS + '</button>' +
             '</div></div>';
         }).join('');
       area.innerHTML = html;
@@ -1901,9 +1905,9 @@ function renderJawaban(it){
       });
     } else {
       const val = typeof jaw === 'string' ? jaw : '';
-      html = '<div class="seg-dua" role="group" aria-label="Pilih Benar atau Salah">' +
-        '<button type="button" class="seg-btn benar' + (val === 'B' ? ' dipilih' : '') + '" data-v="B" aria-pressed="' + (val === 'B' ? 'true' : 'false') + '">BENAR</button>' +
-        '<button type="button" class="seg-btn salah' + (val === 'S' ? ' dipilih' : '') + '" data-v="S" aria-pressed="' + (val === 'S' ? 'true' : 'false') + '">SALAH</button>' +
+      html = '<div class="seg-dua" role="group" aria-label="Pilih ' + labelB + ' atau ' + labelS + '">' +
+        '<button type="button" class="seg-btn benar' + (val === 'B' ? ' dipilih' : '') + '" data-v="B" aria-pressed="' + (val === 'B' ? 'true' : 'false') + '">' + labelB + '</button>' +
+        '<button type="button" class="seg-btn salah' + (val === 'S' ? ' dipilih' : '') + '" data-v="S" aria-pressed="' + (val === 'S' ? 'true' : 'false') + '">' + labelS + '</button>' +
         '</div>';
       area.innerHTML = html;
       area.querySelectorAll('.seg-btn').forEach((b) => {
@@ -2083,8 +2087,8 @@ function bukaKonfirmasi(){
   $('stat-belum').textContent = d.length - terj;
   $('stat-ragu').textContent = ragu;
   $('daftar-belum').innerHTML = belum.length
-    ? '<p class="kecil"><b>Belum dijawab:</b> nomor ' + belum.map((n) =>
-        '<button class="chip chip-merah chip-belum" data-i="' + (n - 1) + '">' + n + '</button>').join(' ') + '</p>'
+    ? '<p class="kecil"><b>Belum dijawab:</b></p><div class="chip-belum-baris">' + belum.map((n) =>
+        '<button class="chip chip-merah chip-belum" data-i="' + (n - 1) + '">' + n + '</button>').join('') + '</div>'
     : '<p class="kecil teks-hijau"><b>Semua soal sudah dijawab. Hebat!</b></p>';
   $('daftar-belum').querySelectorAll('.chip-belum').forEach((b) => {
     b.onclick = () => { pindahKe(parseInt(b.dataset.i, 10)); tampilLayar('ujian'); };
