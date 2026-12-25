@@ -29,7 +29,7 @@ serta menulis ke Sheet — jadi nilai tidak bisa dimanipulasi dari HP.
 
 ```
 index.html          aplikasi siswa (parser, 6 tipe soal, timer, autosave, antrean)
-template.html       halaman pembuat template soal (/template)
+template.html       halaman pembuat prompt template soal (/template)
 script.html         halaman salin Apps Script (/script)
 manifest.json       metadata PWA
 sw.js               service worker (cache shell, agar bisa dibuka offline)
@@ -156,10 +156,15 @@ satu mapel, mapel itu dipilih otomatis. File `vercel.json` mengarahkan path
 
 ### Halaman pembuat template soal
 
-Buka `https://nama-project.vercel.app/template` untuk membuat template soal
-siap tempel ke Pastebin. Pilih mapel, durasi, opsi acak, tipe soal, dan ID
-Spreadsheet pengumpul (opsional), lalu klik **Salin Template**. File
-`vercel.json` juga mengarahkan path `/template` ke `template.html`.
+Buka `https://nama-project.vercel.app/template` untuk membuat prompt soal.
+Pilih mapel, durasi, opsi acak, ID Spreadsheet pengumpul (opsional), materi
+**Bab** dan **Sub Bab** (mode paragraf panjang atau poin-poin), serta tipe soal
+yang disertakan. Tiap tipe yang dicentang bisa diisi jumlah soalnya (opsional,
+textbox biasa), dan penghitung **Total soal** langsung menjumlahkannya.
+Klik **Salin Prompt** untuk menyalin kalimat pembuka "Buatkan soal berdasarkan
+template dibawah ini dengan output codebox." beserta template dan `[JUMLAH]`
+tiap tipe. Tempel prompt ke AI, lalu tempel hasil codebox-nya ke Pastebin.
+File `vercel.json` juga mengarahkan path `/template` ke `template.html`.
 
 ### Halaman salin Apps Script
 

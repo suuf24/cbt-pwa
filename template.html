@@ -99,20 +99,29 @@ button, a, input, select, textarea, label{ touch-action:manipulation; }
 .input:focus-visible{ outline:3px solid var(--spidol-tua); outline-offset:2px; }
 .input::placeholder{ color:var(--garis-kuat); }
 select.input{ appearance:none; background-image:url("data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%235D6884' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 13px center; padding-right:36px; }
+.label-baris{ display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+.pilih-mode{ width:auto; padding:7px 34px 7px 11px; font-size:.84rem; border-radius:10px; }
+.input-area{ min-height:88px; resize:vertical; line-height:1.45; }
 
 fieldset{ border:0; margin-top:18px; }
 legend{ font-size:.88rem; font-weight:700; margin-bottom:8px; }
 .pilih-tipe{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
 .opsi-tipe{
-  display:flex; align-items:flex-start; gap:9px; padding:11px 12px;
+  display:flex; flex-direction:column; gap:10px; padding:11px 12px;
   border:1.5px solid var(--garis); border-radius:12px; background:#F7F9FE;
   transition:border-color var(--transisi), background var(--transisi);
 }
 .opsi-tipe:hover{ border-color:var(--spidol-garis); }
-.opsi-tipe:has(input:checked){ border-color:var(--spidol); background:var(--spidol-tint); }
-.opsi-tipe input{ width:18px; height:18px; margin-top:2px; accent-color:var(--spidol); flex:0 0 auto; }
+.opsi-tipe:has(input[type="checkbox"]:checked){ border-color:var(--spidol); background:var(--spidol-tint); }
+.opsi-tipe-kepala{ display:flex; align-items:flex-start; gap:9px; cursor:pointer; }
+.opsi-tipe-kepala input{ width:18px; height:18px; margin-top:2px; accent-color:var(--spidol); flex:0 0 auto; }
 .opsi-tipe b{ display:block; font-size:.95rem; line-height:1.25; }
 .opsi-tipe small{ display:block; color:var(--redup); font-size:.78rem; line-height:1.3; margin-top:2px; }
+.opsi-jumlah{ display:flex; flex-direction:column; gap:4px; }
+.opsi-jumlah[hidden]{ display:none; }
+.opsi-jumlah label{ font-size:.78rem; font-weight:700; color:var(--redup); }
+.opsi-jumlah .input{ padding:8px 11px; font-size:.92rem; border-radius:10px; background:#fff; }
+.total-soal{ margin-top:12px; font-size:.9rem; font-weight:700; color:var(--spidol-tua); }
 
 .toggle-baris{ display:flex; flex-wrap:wrap; gap:10px 16px; margin-top:16px; }
 .toggle-baris label{ display:inline-flex; align-items:center; gap:8px; font-size:.9rem; min-height:44px; padding:4px 2px; }
@@ -201,7 +210,7 @@ footer a{ font-weight:700; }
   <section class="hero">
     <span class="chip">Alat Guru</span>
     <h1>Template Soal CBT</h1>
-    <p>Atur mapel dan pilih tipe soal yang dibutuhkan, lalu salin template ke Pastebin. Semua tipe di bawah sudah mengikuti format yang dibaca aplikasi ujian.</p>
+    <p>Atur mapel, materi, dan tipe soal yang dibutuhkan, lalu salin prompt ke AI. Tempel hasil codebox-nya ke Pastebin. Semua tipe di bawah sudah mengikuti format yang dibaca aplikasi ujian.</p>
   </section>
 
   <div class="tata-letak">
@@ -221,6 +230,26 @@ footer a{ font-weight:700; }
         <div class="field penuh">
           <label for="in-judul">Judul ujian</label>
           <input id="in-judul" name="judul" class="input" type="text" value="Latihan Soal" placeholder="Contoh: Latihan Bab 3" autocomplete="off">
+        </div>
+        <div class="field penuh">
+          <div class="label-baris">
+            <label for="in-bab">Bab (opsional)</label>
+            <select id="in-mode-bab" class="input pilih-mode" aria-label="Format isian Bab">
+              <option value="paragraf">Paragraf panjang</option>
+              <option value="poin">Poin-poin</option>
+            </select>
+          </div>
+          <textarea id="in-bab" name="bab" class="input input-area" rows="3" placeholder="Tulis paragraf materi bab di sini."></textarea>
+        </div>
+        <div class="field penuh">
+          <div class="label-baris">
+            <label for="in-subbab">Sub Bab (opsional)</label>
+            <select id="in-mode-subbab" class="input pilih-mode" aria-label="Format isian Sub Bab">
+              <option value="paragraf">Paragraf panjang</option>
+              <option value="poin">Poin-poin</option>
+            </select>
+          </div>
+          <textarea id="in-subbab" name="subbab" class="input input-area" rows="3" placeholder="Tulis paragraf materi sub bab di sini."></textarea>
         </div>
       </div>
 
@@ -248,25 +277,62 @@ footer a{ font-weight:700; }
       <fieldset>
         <legend>Tipe soal yang disertakan</legend>
         <div class="pilih-tipe">
-          <label class="opsi-tipe"><input type="checkbox" data-tipe="PG" checked><span><b>PG</b><small>Pilihan ganda, satu jawaban</small></span></label>
-          <label class="opsi-tipe"><input type="checkbox" data-tipe="PGK" checked><span><b>PGK</b><small>Pilihan ganda, banyak jawaban</small></span></label>
-          <label class="opsi-tipe"><input type="checkbox" data-tipe="BS" checked><span><b>BS</b><small>Benar atau salah</small></span></label>
-          <label class="opsi-tipe"><input type="checkbox" data-tipe="JODOH" checked><span><b>JODOH</b><small>Menjodohkan dua daftar</small></span></label>
-          <label class="opsi-tipe"><input type="checkbox" data-tipe="ISIAN" checked><span><b>ISIAN</b><small>Isian singkat</small></span></label>
-          <label class="opsi-tipe"><input type="checkbox" data-tipe="URAIAN" checked><span><b>URAIAN</b><small>Jawaban panjang, dinilai guru</small></span></label>
+          <div class="opsi-tipe">
+            <label class="opsi-tipe-kepala"><input type="checkbox" data-tipe="PG" checked><span><b>PG</b><small>Pilihan ganda, satu jawaban</small></span></label>
+            <div class="opsi-jumlah" hidden>
+              <label for="in-jumlah-PG">Jumlah soal (opsional)</label>
+              <input id="in-jumlah-PG" class="input" type="text" inputmode="numeric" placeholder="Contoh: 10" autocomplete="off" data-jumlah="PG">
+            </div>
+          </div>
+          <div class="opsi-tipe">
+            <label class="opsi-tipe-kepala"><input type="checkbox" data-tipe="PGK" checked><span><b>PGK</b><small>Pilihan ganda, banyak jawaban</small></span></label>
+            <div class="opsi-jumlah" hidden>
+              <label for="in-jumlah-PGK">Jumlah soal (opsional)</label>
+              <input id="in-jumlah-PGK" class="input" type="text" inputmode="numeric" placeholder="Contoh: 5" autocomplete="off" data-jumlah="PGK">
+            </div>
+          </div>
+          <div class="opsi-tipe">
+            <label class="opsi-tipe-kepala"><input type="checkbox" data-tipe="BS" checked><span><b>BS</b><small>Benar atau salah</small></span></label>
+            <div class="opsi-jumlah" hidden>
+              <label for="in-jumlah-BS">Jumlah soal (opsional)</label>
+              <input id="in-jumlah-BS" class="input" type="text" inputmode="numeric" placeholder="Contoh: 5" autocomplete="off" data-jumlah="BS">
+            </div>
+          </div>
+          <div class="opsi-tipe">
+            <label class="opsi-tipe-kepala"><input type="checkbox" data-tipe="JODOH" checked><span><b>JODOH</b><small>Menjodohkan dua daftar</small></span></label>
+            <div class="opsi-jumlah" hidden>
+              <label for="in-jumlah-JODOH">Jumlah soal (opsional)</label>
+              <input id="in-jumlah-JODOH" class="input" type="text" inputmode="numeric" placeholder="Contoh: 5" autocomplete="off" data-jumlah="JODOH">
+            </div>
+          </div>
+          <div class="opsi-tipe">
+            <label class="opsi-tipe-kepala"><input type="checkbox" data-tipe="ISIAN" checked><span><b>ISIAN</b><small>Isian singkat</small></span></label>
+            <div class="opsi-jumlah" hidden>
+              <label for="in-jumlah-ISIAN">Jumlah soal (opsional)</label>
+              <input id="in-jumlah-ISIAN" class="input" type="text" inputmode="numeric" placeholder="Contoh: 5" autocomplete="off" data-jumlah="ISIAN">
+            </div>
+          </div>
+          <div class="opsi-tipe">
+            <label class="opsi-tipe-kepala"><input type="checkbox" data-tipe="URAIAN" checked><span><b>URAIAN</b><small>Jawaban panjang, dinilai guru</small></span></label>
+            <div class="opsi-jumlah" hidden>
+              <label for="in-jumlah-URAIAN">Jumlah soal (opsional)</label>
+              <input id="in-jumlah-URAIAN" class="input" type="text" inputmode="numeric" placeholder="Contoh: 3" autocomplete="off" data-jumlah="URAIAN">
+            </div>
+          </div>
         </div>
+        <p class="total-soal" id="total-soal" role="status" aria-live="polite">Total soal: 0</p>
       </fieldset>
     </section>
 
     <section class="kartu" aria-labelledby="judul-hasil">
       <div class="kepala-hasil">
         <div>
-          <h2 id="judul-hasil">Hasil Template</h2>
-          <p class="sub">Tempel seluruh isi ini ke Pastebin (Unlisted), lalu bagikan kode terakhir URL RAW-nya.</p>
+          <h2 id="judul-hasil">Hasil Prompt</h2>
+          <p class="sub">Salin prompt ini ke AI, lalu tempel hasil codebox-nya ke Pastebin (Unlisted). Bagikan kode terakhir URL RAW-nya.</p>
         </div>
-        <button id="btn-salin" class="tombol utama" type="button">Salin Template</button>
+        <button id="btn-salin" class="tombol utama" type="button">Salin Prompt</button>
       </div>
-      <textarea id="preview" class="preview" readonly spellcheck="false" aria-label="Isi template soal"></textarea>
+      <textarea id="preview" class="preview" readonly spellcheck="false" aria-label="Isi prompt soal"></textarea>
       <div class="baris-status">
         <span id="status" class="status-teks" role="status" aria-live="polite"></span>
         <button id="btn-reset" class="tombol abu teks-kecil" type="button">Atur ulang</button>
@@ -283,6 +349,7 @@ footer a{ font-weight:700; }
       <div class="kartu-tag"><code>[DURASI]</code><p>Lama pengerjaan dalam menit.</p></div>
       <div class="kartu-tag"><code>[SECTION]</code><p>Memulai kelompok soal dengan tipe yang sama.</p></div>
       <div class="kartu-tag"><code>[TYPE]</code><p>PG, PGK, JODOH, BS, ISIAN, atau URAIAN.</p></div>
+      <div class="kartu-tag"><code>[JUMLAH]</code><p>Jumlah soal yang diminta untuk tiap tipe. Hanya untuk prompt; diabaikan aplikasi.</p></div>
       <div class="kartu-tag"><code>[QUESTION]</code><p>Penanda awal satu soal.</p></div>
       <div class="kartu-tag"><code>[ANSWER]</code><p>Kunci jawaban. PGK pisahkan dengan koma, contoh <code>a,c</code>.</p></div>
       <div class="kartu-tag"><code>[KEY]</code><p>Pedoman penilaian untuk soal URAIAN.</p></div>
@@ -381,9 +448,54 @@ const URUTAN = ['PG', 'PGK', 'BS', 'JODOH', 'ISIAN', 'URAIAN'];
 const el = (id) => document.getElementById(id);
 let toastTimer = null;
 
+const INSTRUKSI_PROMPT = 'Buatkan soal berdasarkan template dibawah ini dengan output codebox.';
+
 function bersihkan(teks, cadangan) {
   const v = String(teks || '').replace(/\s+/g, ' ').trim();
   return v || cadangan;
+}
+
+function rapikanMateri(teks, mode){
+  const isi = String(teks || '').replace(/\r\n?/g, '\n').trim();
+  if (!isi) return '';
+  if (mode === 'poin'){
+    return isi.split('\n').map((s) => s.trim()).filter(Boolean)
+      .map((s) => '- ' + s.replace(/^[-*\u2022]\s*/, '')).join('\n');
+  }
+  return isi.replace(/[ \t]+$/gm, '');
+}
+
+function blokMateri(){
+  const modeBab = el('in-mode-bab').value;
+  const modeSub = el('in-mode-subbab').value;
+  const bab = rapikanMateri(el('in-bab').value, modeBab);
+  const sub = rapikanMateri(el('in-subbab').value, modeSub);
+  const baris = [];
+  const tambah = (label, isi, mode) => {
+    if (!isi) return;
+    if (mode === 'poin' || isi.indexOf('\n') >= 0) baris.push(label + ':\n' + isi);
+    else baris.push(label + ': ' + isi);
+  };
+  tambah('Bab', bab, modeBab);
+  tambah('Sub Bab', sub, modeSub);
+  return baris.join('\n');
+}
+
+function totalSoal(){
+  let total = 0;
+  document.querySelectorAll('[data-jumlah]').forEach((inp) => {
+    const kotak = inp.closest('.opsi-jumlah');
+    if (!kotak || kotak.hidden) return;
+    const n = parseInt(String(inp.value || '').trim(), 10);
+    if (!isNaN(n) && n > 0) total += n;
+  });
+  return total;
+}
+
+function aturPlaceholder(){
+  const poin = 'Satu poin per baris, contoh:\n- Fotosintesis\n- Rantai makanan';
+  el('in-bab').placeholder = el('in-mode-bab').value === 'poin' ? poin : 'Tulis paragraf materi bab di sini.';
+  el('in-subbab').placeholder = el('in-mode-subbab').value === 'poin' ? poin : 'Tulis paragraf materi sub bab di sini.';
 }
 
 function buatTemplate() {
@@ -409,8 +521,12 @@ function buatTemplate() {
   if (sheet) baris.push('[SHEET] ' + sheet);
   baris.push('[PGKMODE] ' + el('in-pgkmode').value);
 
+  const materi = blokMateri();
+  const pembuka = materi ? INSTRUKSI_PROMPT + '\n\n' + materi : INSTRUKSI_PROMPT;
+  const total = totalSoal();
+
   if (!dipilih.length) {
-    return { teks: baris.join('\n'), bagian: 0, soal: 0 };
+    return { teks: pembuka + '\n\n' + baris.join('\n'), bagian: 0, soal: 0, total: total };
   }
 
   let nomor = 1;
@@ -418,8 +534,10 @@ function buatTemplate() {
   dipilih.forEach((tipe, i) => {
     const huruf = String.fromCharCode(65 + i);
     const info = TIPE[tipe];
+    const jumlah = String(el('in-jumlah-' + tipe).value || '').replace(/\s+/g, ' ').trim();
     baris.push('[SECTION]');
     baris.push('[TYPE] ' + tipe);
+    if (jumlah) baris.push('[JUMLAH] ' + jumlah);
     baris.push(huruf + '.');
     baris.push(info.instruksi);
     baris.push('');
@@ -428,10 +546,17 @@ function buatTemplate() {
     nomor += 1;
   });
 
-  return { teks: baris.join('\n').replace(/\n+$/, '\n'), bagian: dipilih.length, soal: nomor - 1 };
+  const teks = pembuka + '\n\n' + baris.join('\n').replace(/\n+$/, '\n');
+  return { teks: teks, bagian: dipilih.length, soal: nomor - 1, total: total };
 }
 
 function perbarui() {
+  document.querySelectorAll('[data-tipe]').forEach((c) => {
+    const kotak = c.closest('.opsi-tipe').querySelector('.opsi-jumlah');
+    if (kotak) kotak.hidden = !c.checked;
+  });
+  const total = totalSoal();
+  el('total-soal').textContent = 'Total soal: ' + total;
   const hasil = buatTemplate();
   const preview = el('preview');
   preview.value = hasil.teks;
@@ -443,7 +568,7 @@ function perbarui() {
     status.classList.add('ingat');
     btn.disabled = true;
   } else {
-    status.textContent = hasil.bagian + ' bagian, ' + hasil.soal + ' contoh soal.';
+    status.textContent = hasil.bagian + ' bagian, total ' + total + ' soal.';
     status.classList.remove('ingat');
     btn.disabled = false;
   }
@@ -474,7 +599,7 @@ async function salinTemplate() {
     const label = btn.textContent;
     btn.textContent = 'Tersalin!';
     setTimeout(() => { btn.textContent = label; }, 1600);
-    toast('Template disalin. Tempel ke Pastebin.');
+    toast('Prompt disalin. Tempel ke AI, lalu salin hasil codebox-nya ke Pastebin.');
   } else {
     toast('Gagal menyalin otomatis. Pilih teks lalu salin manual.');
   }
@@ -486,24 +611,35 @@ function aturUlang() {
   el('in-judul').value = 'Latihan Soal';
   el('in-durasi').value = '40';
   el('in-sheet').value = '';
+  el('in-bab').value = '';
+  el('in-subbab').value = '';
+  el('in-mode-bab').value = 'paragraf';
+  el('in-mode-subbab').value = 'paragraf';
+  document.querySelectorAll('[data-jumlah]').forEach((inp) => { inp.value = ''; });
   el('cek-soal').checked = true;
   el('cek-opsi').checked = true;
   el('cek-nilai').checked = true;
   el('in-pgkmode').value = 'parsial';
   document.querySelectorAll('[data-tipe]').forEach((c) => { c.checked = true; });
+  aturPlaceholder();
   perbarui();
   toast('Pengaturan dikembalikan ke awal.');
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-  ['in-mapel', 'in-judul', 'in-durasi', 'in-sheet', 'in-pgkmode'].forEach((id) => {
+  ['in-mapel', 'in-judul', 'in-durasi', 'in-sheet', 'in-pgkmode', 'in-bab', 'in-subbab'].forEach((id) => {
     el(id).addEventListener('input', perbarui);
     el(id).addEventListener('change', perbarui);
   });
+  ['in-mode-bab', 'in-mode-subbab'].forEach((id) => {
+    el(id).addEventListener('change', () => { aturPlaceholder(); perbarui(); });
+  });
+  document.querySelectorAll('[data-jumlah]').forEach((inp) => inp.addEventListener('input', perbarui));
   ['cek-soal', 'cek-opsi', 'cek-nilai'].forEach((id) => el(id).addEventListener('change', perbarui));
   document.querySelectorAll('[data-tipe]').forEach((c) => c.addEventListener('change', perbarui));
   el('btn-salin').addEventListener('click', salinTemplate);
   el('btn-reset').addEventListener('click', aturUlang);
+  aturPlaceholder();
   perbarui();
 });
 </script>
