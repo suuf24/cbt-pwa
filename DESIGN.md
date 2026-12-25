@@ -37,9 +37,10 @@ Semua pasangan teks diverifikasi WCAG AA (rasio >= 4.5:1). Batas komponen intera
 (`--garis-kuat` `#7A86A6`) lolos kontras non-teks >= 3:1.
 
 ### Tipografi (R-06)
-**Andika** (SIL Open Font License, di-bundle lokal `./fonts/`): rancangan SIL khusus untuk
-pembaca awal usia SD, bentuk huruf a/g/1/l/I tidak ambigu. Dua bobot saja (400, 700).
-Fallback: system sans. Alasan karakter brand: keterbacaan siswa kelas awal, bukan font default.
+**Plus Jakarta Sans** (SIL Open Font License, di-bundle lokal `./fonts/` sebagai satu file
+variable font, bobot 200-800): sans modern yang elegan dengan bentuk huruf terbuka dan jelas.
+Fallback: system sans. Alasan karakter brand: bersih seperti dashboard dan tetap mudah dibaca siswa.
+Kode dan area teks teknis tetap memakai monospace sistem.
 
 ### Bentuk, garis, bayangan
 - Radius bertingkat (R-11): kartu 20px; tombol/input 14px; opsi/tile kecil 10-12px.

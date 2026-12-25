@@ -37,8 +37,7 @@ icon-192.png
 icon-512.png
 icon-maskable-512.png
 fonts/
-  andika-latin-400.woff2
-  andika-latin-700.woff2
+  plus-jakarta-sans-latin.woff2
 api/
   proxy.js          proxy serverless (Vercel) untuk mengambil raw Pastebin tanpa CORS
 apps-script/

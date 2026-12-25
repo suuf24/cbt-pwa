@@ -13,18 +13,13 @@
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png">
 <link rel="apple-touch-icon" href="./icon-192.png">
-<link rel="preload" href="./fonts/andika-latin-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="./fonts/andika-latin-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="./fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <title>CBT SD - Aplikasi Ujian Siswa</title>
 <style>
-/* ====== FONT: Andika (SIL OFL) - rancangan khusus pembaca awal usia SD ====== */
+/* ====== FONT: Plus Jakarta Sans (SIL OFL) - sans modern, elegan, dan jelas dibaca ====== */
 @font-face{
-  font-family:'Andika'; font-style:normal; font-weight:400; font-display:swap;
-  src:url('./fonts/andika-latin-400.woff2') format('woff2');
-}
-@font-face{
-  font-family:'Andika'; font-style:normal; font-weight:700; font-display:swap;
-  src:url('./fonts/andika-latin-700.woff2') format('woff2');
+  font-family:'Plus Jakarta Sans'; font-style:normal; font-weight:200 800; font-display:swap;
+  src:url('./fonts/plus-jakarta-sans-latin.woff2') format('woff2');
 }
 :root{
   /* palet "Dashboard Biru": latar sejuk, kartu putih, aksen biru - semua pasangan teks WCAG AA */
@@ -45,7 +40,7 @@
 *{ box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
 html{ -webkit-text-size-adjust:100%; color-scheme:light; }
 body{
-  font-family:'Andika', system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-family:'Plus Jakarta Sans', system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   background:var(--kertas); color:var(--tinta);
   font-size:17px; line-height:1.55; min-height:100dvh;
   -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
@@ -692,7 +687,7 @@ const PENGATURAN = {
   PROXY_API: "/api/proxy",   /* proxy serverless Vercel (api/proxy.js); bila PWA di GitHub Pages, isi URL penuh: "https://nama-project.vercel.app/api/proxy" */
   GUNAKAN_PROXY_CORS: true,  /* cadangan otomatis jika Pastebin diblokir CORS browser */
   JEDA_ANTREAN_DETIK: 30,    /* seberapa sering antrean kirim ulang dicoba */
-  VERSI_APLIKASI: "1.3.8"
+  VERSI_APLIKASI: "1.3.9"
 };
 
 /* ============================= UTIL DASAR ============================ */

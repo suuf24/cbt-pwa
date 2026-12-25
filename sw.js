@@ -2,7 +2,7 @@
    Navigasi memakai network-first agar pembaruan cepat sampai,
    aset statis memakai cache-first agar buka cepat dan tetap jalan offline. */
 
-const VERSI = 'cbt-sd-v1.3.9';
+const VERSI = 'cbt-sd-v1.4.0';
 const SHELL = [
   './',
   './index.html',
@@ -13,8 +13,7 @@ const SHELL = [
   './icon-192.png',
   './icon-512.png',
   './icon-maskable-512.png',
-  './fonts/andika-latin-400.woff2',
-  './fonts/andika-latin-700.woff2'
+  './fonts/plus-jakarta-sans-latin.woff2'
 ];
 
 self.addEventListener('install', (kejadian) => {
